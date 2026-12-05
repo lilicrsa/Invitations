@@ -572,19 +572,49 @@ const video = document.getElementById('intro-video');
   const bgm = document.getElementById('bg-music');
   bgm.loop = true;
   let started = false;
+    let _avGone = false, _avSkipped = false, _avWaiting = false, _avVideoOn = false, _avForce = false, _avBuffering = false;
+  let _avDataLoaded = false, _avBlobReady = false, _avPrefetchFailed = false, _avBlobUrl = null, _avBlobFor = null;
+  window.__avDataLoaded = function(){ _avDataLoaded = true; _avTry(); };
+  function _avPrefetch(url){   // télécharge la musique dès qu'on la connaît, pour qu'elle démarre sans attente
+    try{ fetch(url).then(r=>{ if(!r.ok) throw 0; return r.blob(); }).then(b=>{ _avBlobUrl = URL.createObjectURL(b); _avBlobFor = url; _avBlobReady = true; _avTry(); })
+      .catch(()=>{ _avPrefetchFailed = true; _avTry(); }); }catch(_){ _avPrefetchFailed = true; }
+  }
   function startWithSound(){
     if(started) return;
     started = true;
     document.getElementById('intro-overlay').style.display = 'none';
-    bgm.play().catch(()=>{});          // silent unlock inside the tap (needed by phones)
-    video.muted = !!musicUrl;          // custom music replaces the video's own sound
-    video.currentTime = 0;
-    video.play().catch(()=>{ enterSite(); });
-    if(musicUrl) startMusic();
+    bgm.play().catch(()=>{});          // déblocage silencieux dans le geste du toucher (téléphones)
+    _avBegin();
   }
+  /* ---- synchro vidéo / musique ----
+     La vidéo et la musique démarrent ENSEMBLE : on attend (3 s max) de connaître la musique et de l'avoir
+     téléchargée, on lance la vidéo, et la musique ne démarre qu'au moment où la vidéo joue réellement.
+     Si la vidéo se met en mémoire tampon, la musique se met en pause avec elle puis repart avec elle. */
+  function _avBegin(){
+    if(_avGone || _avSkipped) return;
+    if(_avOk()){ _avStart(); return; }
+    _avWaiting = true; setTimeout(_avStart, 3000);
+  }
+  function _avOk(){ return (_avDataLoaded || !!musicUrl) && (!musicUrl || _avBlobReady || _avPrefetchFailed); }
+  function _avTry(){ if(_avWaiting && _avOk()) _avStart(); }
+  function _avStart(){
+    if(_avGone || _avSkipped) return; _avGone = true; _avWaiting = false;
+    video.muted = !!musicUrl;          // la musique remplace le son de la vidéo
+    try{ video.currentTime = 0; }catch(_){}
+    const p = video.play();
+    if(p && p.catch) p.catch(()=>{ _avForce = true; if(musicUrl) startMusic(); enterSite(); });
+    setTimeout(()=>{ if(!_avVideoOn && !_avSkipped){ _avForce = true; if(musicUrl) startMusic(); } }, 6000);   // sécurité : jamais de silence si la vidéo ne démarre pas
+  }
+  video.addEventListener('playing', ()=>{
+    if(!_avVideoOn){ _avVideoOn = true; if(musicUrl) startMusic(); }
+    else if(_avBuffering){ _avBuffering = false; if(musicUrl && !userPaused && bgm.paused) bgm.play().catch(()=>{}); }
+  });
+  video.addEventListener('waiting', ()=>{
+    if(_avVideoOn && !video.ended && video.currentTime > 0.1 && musicPlaying && !userPaused){ _avBuffering = true; try{ bgm.pause(); }catch(_){} }
+  });
   video.addEventListener('timeupdate', ()=>{ if(video.duration && video.duration - video.currentTime < 2.6) enterSite(); }); video.addEventListener('ended', enterSite);
   enterBtn.addEventListener('click', startWithSound);
-  document.getElementById('skip-btn').addEventListener('click', ()=>{ startWithSound(); try{ video.pause(); }catch(_){} enterSite(); });
+  document.getElementById('skip-btn').addEventListener('click', ()=>{ _avSkipped = true; _avForce = true; started = false; startWithSound(); try{ video.pause(); }catch(_){} enterSite(); if(musicUrl) startMusic(); });
   setTimeout(()=>{ if(document.querySelector('div[style*="2147483000"]')) document.getElementById('skip-btn').style.top='calc(58px + env(safe-area-inset-top,0px))'; }, 400);
 
   
@@ -597,7 +627,8 @@ const video = document.getElementById('intro-video');
   let userPaused = false;
   function startMusic(){
     if(!musicUrl) return;
-    if(bgm.dataset.src !== musicUrl){ bgm.src = musicUrl; bgm.dataset.src = musicUrl; }
+    if(!_avVideoOn && !_avForce) return;   // la musique attend que la vidéo joue vraiment
+    if(bgm.dataset.src !== musicUrl){ bgm.src = (_avBlobReady && _avBlobFor === musicUrl) ? _avBlobUrl : musicUrl; bgm.dataset.src = musicUrl; }
     bgm.loop = true; bgm.muted = false; bgm.volume = 0.7;
     video.muted = true;
     bgm.play().then(()=>{ musicPlaying = true; userPaused = false; updateBtn(); })
@@ -607,9 +638,10 @@ const video = document.getElementById('intro-video');
   ['pointerdown','touchend','click'].forEach(ev => document.addEventListener(ev, ()=>{
     if(musicUrl && started && !musicPlaying && !userPaused) startMusic();
   }, {passive:true}));
-  window.onMusicReady = function(url){ musicUrl = url; musicBtn.style.display = 'flex'; if(started) startMusic(); };
+  window.onMusicReady = function(url){ musicUrl = url; musicBtn.style.display = 'flex'; _avPrefetch(url); if(started) startMusic(); };
   musicBtn.addEventListener('click', function(){
     if(!musicUrl) return;
+    _avForce = true;
     if(bgm.paused || bgm.dataset.src !== musicUrl){ startMusic(); }
     else { bgm.pause(); musicPlaying = false; userPaused = true; updateBtn(); }
   });
@@ -1349,6 +1381,7 @@ async function loadInfos(){
     const inv = data[0];
     mount(inv);
     if(inv.music_tracks && inv.music_tracks.url) window.onMusicReady(inv.music_tracks.url);
+    try{ window.__avDataLoaded && window.__avDataLoaded(); }catch(_){}
   }catch(e){
     tabs0El.innerHTML = '<section class="tab on"><div class="body"><div class="status">Impossible de charger les informations pour le moment.</div></div></section>';
   }
