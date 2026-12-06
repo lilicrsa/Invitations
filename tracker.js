@@ -17,8 +17,8 @@
     if(ts && (ts.done || Date.now() - (ts.started || 0) > 3 * 3600 * 1000)){ ts = null; localStorage.removeItem(TKEY); }
   }catch(_){ ts = null; }
   var testOn = !!ts;
-  // appareil de l'administratrice : ses visites ne sont pas comptées (activé automatiquement à la connexion à l'admin)
-  try{ if(!testOn && localStorage.getItem('mo_notrack') === '1') live = false; }catch(_){}
+  // appareil de l'administratrice : ses visites sont comptées à part (marqué automatiquement à la connexion à l'admin)
+  var mine = false; try{ mine = !testOn && localStorage.getItem('mo_notrack') === '1'; }catch(_){}
   if(testOn){ window.MO_TEST_ACTIVE = true; live = live || window.MO_TRACK_FORCE === true; }
   // Do Not Track respecté sauf pour un testeur volontaire
   var dnt = !testOn && (navigator.doNotTrack === '1' || window.doNotTrack === '1');
@@ -38,7 +38,7 @@
     window.__moBuf.push(ev);
     try{ if(window.moOnEvent) window.moOnEvent(ev); }catch(_){}
     if(dnt || !live) return;
-    var body = { type:type, sid:sid(), page:ev.page, theme:ev.theme, univers:ev.univers, meta:ev.meta };
+    var body = { type:type, sid:(mine ? 'adm' : '') + sid(), page:ev.page, theme:ev.theme, univers:ev.univers, meta:ev.meta };
     try{ fetch(URL_, { method:'POST', keepalive:true, headers:{ apikey:KEY, 'Content-Type':'application/json' }, body:JSON.stringify({ p:body }) }).catch(function(){}); }catch(_){}
   };
   window.moTrack('pageview', { meta:{ ref: testOn ? 'test' : ref() } });
