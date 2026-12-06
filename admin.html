@@ -53,7 +53,7 @@ dialog label{ display:block; font-size:.75rem; text-transform:uppercase; letter-
 const SB='https://sgatagagyfizuyrinmth.supabase.co', KEY='sb_publishable_YdlXEbQn9ZqILsjT6pyAug_ijgzm5fQ';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TESTS=null, TERR='', STATD=30, STATS=null, STATERR='', TOKEN=null, DATA={}, TAB='req', MCAT='all', MGRP=false, LASTSYNC=0;
+let TESTS=null, TERR='', STATD=(function(){ try{ const v=localStorage.getItem('mo_stat_from'); return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:30; }catch(_){ return 30; } })(), STATS=null, STATERR='', TOKEN=null, DATA={}, TAB='req', MCAT='all', MGRP=false, LASTSYNC=0;
 const BASE=location.href.replace(/admin\.html.*$/,'');
 const fmt=d=>d?new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'';
 const fmtd=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
@@ -217,10 +217,10 @@ function rTests(){
 }
 const TNAME={galerie:'Galerie Bohème',boheme:'Bohème doré',palais:'Palais oriental',ornoir:'Or & Noir',funone:'Fun to be One','gender-reveal':'Gender reveal',jeux:'Soirée Jeux',noel:'Étoile de Noël',opaline:'Opaline',lettre:'Lettre & cachet'};
 const UNAME={mariage:'Mariage',bebe:'Bébé',anniversaire:'Anniversaire',fetes:'Réceptions'};
-async function loadStats(){ STATERR=''; try{ STATS=await rpc('admin_stats',{p_days:STATD}); }catch(e){ STATS=null; STATERR=String(e).slice(0,200); } if(TAB==='stats') render(); }
+async function loadStats(){ STATERR=''; try{ STATS=await rpc('admin_stats', typeof STATD==='string' ? {p_days:30, p_from:STATD} : {p_days:STATD}); }catch(e){ STATS=null; STATERR=String(e).slice(0,200); } if(TAB==='stats') render(); }
 function rStats(){
-  const bar=`<div class="acts" style="margin-bottom:.8rem">${[[7,'7 jours'],[30,'30 jours'],[90,'90 jours'],[365,'1 an']].map(d=>`<button class="${STATD===d[0]?'':'g'}" data-a="sdays" data-i="${d[0]}">${d[1]}</button>`).join('')}<button class="g" data-a="sdays" data-i="${STATD}">↻ Actualiser</button></div>`;
-  if(!STATS||STATS.days!==STATD){ if(!STATS&&STATERR) return bar+`<p class="m" style="color:var(--err)">Statistiques indisponibles : ${esc(STATERR)}</p>`; loadStats(); return bar+'<p class="m">Chargement…</p>'; }
+  const bar=`<div class="acts" style="margin-bottom:.8rem">${[[7,'7 jours'],[30,'30 jours'],[90,'90 jours'],[365,'1 an']].map(d=>`<button class="${STATD===d[0]?'':'g'}" data-a="sdays" data-i="${d[0]}">${d[1]}</button>`).join('')}<span style="display:inline-flex;gap:.4rem;align-items:center;flex-wrap:wrap"><span class="m">Depuis le</span><input type="date" id="sfrom" value="${typeof STATD==='string'?STATD:''}" max="${new Date().toISOString().slice(0,10)}" style="width:auto;margin:0"><button class="${typeof STATD==='string'?'':'g'}" data-a="sfrom">Afficher</button></span><button class="g" data-a="srefresh">↻ Actualiser</button></div>${typeof STATD==='string'?`<p class="m" style="margin:-.3rem 0 .8rem">Statistiques depuis le <b>${new Date(STATD+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</b>.</p>`:''}`;
+  if(!STATS||(typeof STATD==='string' ? STATS.from!==STATD : STATS.days!==STATD)){ if(!STATS&&STATERR) return bar+`<p class="m" style="color:var(--err)">Statistiques indisponibles : ${esc(STATERR)}</p>`; loadStats(); return bar+'<p class="m">Chargement…</p>'; }
   const S=STATS, f=S.funnel, pct=(a,b)=>b?Math.round(100*a/b)+' %':'–', mx=Math.max(1,...S.perday.map(x=>x.sessions));
   const tile=(v,l)=>`<div class="card" style="flex:1;min-width:130px;text-align:center;margin:0"><div style="font-size:1.7rem;font-weight:700">${v}</div><div class="m">${l}</div></div>`;
   const tiles=`<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.9rem">${tile(S.sessions,'visites')}${tile(S.pageviews,'pages vues')}${tile(f.request+f.quote,'demandes + devis')}${tile(f.paid,'commandes payées')}</div>`;
@@ -238,7 +238,9 @@ async function act(a,id,btn){
     if(a==='tview'){ TVIEW=id; render(); return; }
     if(a==='tcopy'){ try{ await navigator.clipboard.writeText('https://maisonopaline-invitations.fr/?test=1'); toast('Lien copié'); }catch(_){ toast('Copie impossible'); } return; }
     if(a==='tpurge'){ if(!confirm('Effacer toutes les données de test (réponses et parcours) ? Les vraies statistiques ne sont pas touchées.')) return; try{ const n=await rpc('admin_tests_purge',{}); toast(n+' ligne(s) effacée(s)'); }catch(e){ toast('Échec'); } TESTS=null; return render(); }
-    if(a==='sdays'){ STATD=Number(id); STATS=null; STATERR=''; return render(); }
+    if(a==='sdays'){ STATD=Number(id); try{ localStorage.removeItem('mo_stat_from'); }catch(_){} STATS=null; STATERR=''; return render(); }
+    if(a==='sfrom'){ const v=(document.getElementById('sfrom')||{}).value||''; if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return; STATD=v; try{ localStorage.setItem('mo_stat_from',v); }catch(_){} STATS=null; STATERR=''; return render(); }
+    if(a==='srefresh'){ STATS=null; STATERR=''; return render(); }
   const inv=DATA.inv.find(x=>x.id===id);
   try{
     if(a==='validate'){ return dialog(`<h1 style="font-size:1.4rem">Valider cette demande ?</h1><p class="m">Le client reçoit un e-mail avec le lien de paiement.</p><div class="acts"><button value="ok">Valider et envoyer</button><button class="g" value="cancel">Annuler</button></div>`,async()=>{ try{ showMailResult(await notify(id,'validate')); }catch(e){ toast('Échec : '+String(e.message||e).slice(0,80)); } }); }
