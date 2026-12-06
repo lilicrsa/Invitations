@@ -17,6 +17,8 @@
     if(ts && (ts.done || Date.now() - (ts.started || 0) > 3 * 3600 * 1000)){ ts = null; localStorage.removeItem(TKEY); }
   }catch(_){ ts = null; }
   var testOn = !!ts;
+  // appareil de l'administratrice : ses visites ne sont pas comptées (activé automatiquement à la connexion à l'admin)
+  try{ if(!testOn && localStorage.getItem('mo_notrack') === '1') live = false; }catch(_){}
   if(testOn){ window.MO_TEST_ACTIVE = true; live = live || window.MO_TRACK_FORCE === true; }
   // Do Not Track respecté sauf pour un testeur volontaire
   var dnt = !testOn && (navigator.doNotTrack === '1' || window.doNotTrack === '1');
