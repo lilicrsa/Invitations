@@ -235,10 +235,11 @@
           <label for="f-email">Votre e-mail</label>
           <input type="email" id="f-email" maxlength="160" placeholder="vous@exemple.fr" autocomplete="email">
           <div class="err" id="email-err" role="alert"></div>
-          <label style="display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0 .2rem;font-size:.88rem;line-height:1.45;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer"><input type="checkbox" id="f-cgv" style="width:auto;margin-top:.25rem;accent-color:#E7D5A8"><span>J'ai lu et j'accepte les <a href="cgv.html" target="_blank" rel="noopener">conditions générales de vente</a>. J'ai compris que ma demande sera examinée avant tout paiement.</span></label>
+          <label style="display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0 .2rem;font-size:.88rem;line-height:1.45;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer"><input type="checkbox" id="f-cgv" style="width:auto;margin-top:.25rem;accent-color:#E7D5A8"><span>J'ai lu et j'accepte les <a href="cgv.html" target="_blank" rel="noopener">conditions générales de vente</a>.</span></label>
+          <label style="display:flex;gap:.6rem;align-items:flex-start;margin:.5rem 0 .2rem;font-size:.88rem;line-height:1.45;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer"><input type="checkbox" id="f-waiver" style="width:auto;margin-top:.25rem;accent-color:#E7D5A8"><span>Je demande la publication immédiate de mon invitation après paiement et je reconnais renoncer à mon droit de rétractation.</span></label>
           <div class="err" id="cgv-err" role="alert"></div>
-          <div class="care" id="req-recap" style="margin:.9rem 0 .2rem"><b>Aucun paiement maintenant.</b> Nous examinons votre demande, puis vous recevez <b>sous quelques jours</b> un e-mail pour la valider et passer au paiement.</div>
-          <div class="row"><button class="btn" id="make-code">Envoyer ma demande</button><button class="btn ghost" id="edit3">Modifier mes infos</button><button class="btn ghost" id="back3">Revoir l'aperçu</button></div>
+          <div class="care" id="req-recap" style="margin:.9rem 0 .2rem"><b>Paiement sécurisé par Stripe.</b> Dès le paiement, votre invitation est publiée et vous recevez immédiatement son lien, à l’écran et par e-mail.</div>
+          <div class="row"><button class="btn" id="make-code">Payer et recevoir mon invitation</button><button class="btn ghost" id="edit3">Modifier mes infos</button><button class="btn ghost" id="back3">Revoir l'aperçu</button></div>
         </div>
         <div id="code-area" style="display:none">
         <p style="margin-top:0">Votre invitation est prête. Voici votre <b>code de commande</b> à nous communiquer lors de l'achat :</p>
@@ -574,7 +575,7 @@
   function reopenPreview(){ if(!liveInv) return; go(3); $('stage').style.display = ''; $('expired').style.display = 'none'; setFrame(theme + '/?preview=' + Math.random().toString(36).slice(2, 8).toUpperCase() + '&live=1'); }
   $('back-prev').addEventListener('click', reopenPreview); $('back3').addEventListener('click', reopenPreview);
   document.querySelectorAll('#fm button').forEach(b => b.addEventListener('click', () => { formule = b.dataset.f; if(window.moTrack) moTrack('formula_pick', { theme:theme, meta:{ f:formule } }); document.querySelectorAll('#fm button').forEach(x => x.classList.toggle('on', x === b)); $('fm-err').textContent = ''; payLabel(); }));
-  function payLabel(){ const p = PRICES[theme]; $('make-code').textContent = 'Envoyer ma demande'; $('req-recap').innerHTML = '<b>Aucun paiement maintenant.</b> Nous examinons votre demande, puis vous recevez <b>sous quelques jours</b> un e-mail pour la valider et passer au paiement' + ((formule && p && p[{ess:0,sig:1,pre:2}[formule]]) ? ' (' + p[{ess:0,sig:1,pre:2}[formule]] + ' €).' : '.'); }
+  function payLabel(){ const p = PRICES[theme], pr = (formule && p && p[{ess:0,sig:1,pre:2}[formule]]) ? p[{ess:0,sig:1,pre:2}[formule]] : null; $('make-code').textContent = pr ? 'Payer ' + pr + ' € et recevoir mon invitation' : 'Payer et recevoir mon invitation'; $('req-recap').innerHTML = '<b>Paiement sécurisé par Stripe.</b> Dès le paiement, votre invitation est publiée : vous recevez <b>immédiatement</b> son lien' + (formule === 'ess' ? '' : ' et celui du suivi des réponses') + ', à l’écran et par e-mail.'; }
   const WANT_F = new URLSearchParams(location.search).get('f');
   function showPrices(){ if(WANT_F === 'pre' && !formule && PRICES[theme] && PRICES[theme][2]){ formule = 'pre'; document.querySelectorAll('#fm button').forEach(x => x.classList.toggle('on', x.dataset.f === 'pre')); } const p = PRICES[theme]; document.querySelectorAll('#fm .pr').forEach(e => { e.textContent = p && p[+e.dataset.p] ? p[+e.dataset.p] + ' €' : ''; }); $('fm-pre').style.display = (p && p[2]) ? '' : 'none'; if(formule === 'pre' && !(p && p[2])){ formule = null; document.querySelectorAll('#fm button').forEach(x => x.classList.remove('on')); } payLabel(); }
   function showPreview(){
@@ -599,16 +600,23 @@
     if(!formule) return $('fm-err').textContent = 'Merci de choisir la prestation à commander : Essentiel, Signature ou Prestige.';
     d.formule = formule; if(formule === 'ess') d.rsvp_enabled = false;
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err.textContent = 'Merci d’indiquer un e-mail valide.';
-    if(!$('f-cgv').checked) return $('cgv-err').textContent = 'Merci d’accepter les conditions pour continuer.';
+    if(!$('f-cgv').checked || !$('f-waiver').checked) return $('cgv-err').textContent = 'Merci de cocher les deux cases pour continuer.';
     if(formule === 'pre'){ const miss = mediaMissing(); if(miss) return $('fm-err').textContent = miss + ' Revenez à l’étape « Vos infos » pour les ajouter.'; }
     if(window.MO_TEST_ACTIVE){ if(window.moTrack) moTrack('request_sim', { theme:theme, meta:{ f:formule } }); showRequestState('requested', { formula:formule, theme, email:'(e-mail de test)' }); return; }
-    const btn = $('make-code'); btn.disabled = true; const label = btn.textContent; btn.textContent = 'Envoi de votre demande…';
+    const btn = $('make-code'); btn.disabled = true; const label = btn.textContent; btn.textContent = 'Enregistrement de votre invitation…';
     try{
       let ok = false;
       if(code) ok = await rpc('update_draft', { p_code:code, p_theme:theme, p_data:d, p_email:email });
       if(!ok){ code = await rpc('create_draft', { p_theme:theme, p_data:d, p_email:email }); }
       if(formule === 'pre'){ d.media = await uploadAllMedia(code, (i, n) => { btn.textContent = 'Envoi de vos souvenirs (' + i + '/' + n + ')…'; }); btn.textContent = 'Envoi de votre demande…'; if(!(await rpc('update_draft', { p_code:code, p_theme:theme, p_data:d, p_email:email }))) throw new Error('save'); }
       try{ localStorage.setItem('draftCode', code); }catch(_){}
+      // paiement immédiat : la page Stripe s'ouvre, l'invitation est publiée dès le paiement
+      btn.textContent = 'Ouverture du paiement sécurisé…';
+      const rc = await fetch(SUPABASE_URL + '/functions/v1/create-checkout', { method:'POST', headers:{ 'Content-Type':'application/json', apikey:SUPABASE_KEY }, body: JSON.stringify({ code, formula:formule, email, accepted_terms:true, waiver:true }) });
+      const jc = await rc.json().catch(() => ({}));
+      if(rc.ok && jc.url){ clearInterval(tick); tick = null; if(window.moTrack) moTrack('checkout_start', { theme:theme, meta:{ formule:formule } }); location.href = jc.url; return; }
+      if(jc.error !== 'not_configured'){ err.textContent = jc.error === 'busy' ? 'Beaucoup de commandes en ce moment. Réessayez dans quelques minutes.' : (jc.error === 'media' ? 'Il manque des photos ou vidéos pour le Prestige. Revenez à l’étape « Vos infos » pour les ajouter.' : 'Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant.'); btn.disabled = false; btn.textContent = label; return; }
+      // paiement en ligne indisponible : on garde l'ancienne file d'attente
       const r = await fetch(SUPABASE_URL + '/functions/v1/submit-request', { method:'POST', headers:{ 'Content-Type':'application/json', apikey:SUPABASE_KEY }, body: JSON.stringify({ code, formula:formule, email, accepted_terms:true }) });
       const j = await r.json().catch(() => ({}));
       if(r.ok && j.ok){ clearInterval(tick); tick = null; if(window.moTrack) moTrack('request_sent', { theme:theme, meta:{ formule:formule } }); showRequestState('requested', { formula:formule, theme, email }); btn.disabled = false; btn.textContent = label; return; }
@@ -704,7 +712,10 @@
     const c = u || code; if(!c) return;
     try{
       const r = await rpc('get_draft', { p_code:c }); if(!r || !THEMES[r.theme]) return;
-      code = c; theme = r.theme; fill(r.data, r.email); setMode('full'); pick(r.theme, true); $('email-step').style.display = 'none'; $('code-area').style.display = ''; $('code-box').textContent = code;
+      code = c; theme = r.theme; fill(r.data, r.email); setMode('full'); pick(r.theme, true); if(r.status !== 'draft'){ $('email-step').style.display = 'none'; $('code-area').style.display = ''; } $('code-box').textContent = code;
+      if(r.status === 'draft' && u){   // retour depuis la page de paiement (annulé) : on revient à l'étape commande, prête à repayer
+        if(['ess','sig','pre'].includes(r.formula)){ formule = r.formula; document.querySelectorAll('#fm button').forEach(x => x.classList.toggle('on', x.dataset.f === formule)); }
+        showPrices(); go(4); return; }
       if(r.status === 'requested' || r.status === 'validated' || r.status === 'refused'){ showRequestState(r.status, { formula:r.formula, theme:r.theme, email:r.email }); return; }
       if(r.status !== 'draft'){ $('code-box2').textContent = code; $('order-a').style.display = 'none'; $('order-b').style.display = ''; $('code-box').textContent = code; go(4); }
     }catch(_){}

@@ -1,4 +1,4 @@
-// Crée une session de paiement Stripe pour un brouillon. Prix lus en base (jamais envoyés par le navigateur).
+// Crée une session de paiement Stripe : paiement immédiat depuis la page de commande, ou demande validée à la main. Prix lus en base (jamais envoyés par le navigateur).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SITE = (Deno.env.get("SITE_URL") ?? "https://maisonopaline-invitations.fr/").replace(/\/?$/, "/");
@@ -23,8 +23,23 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: d } = await db.from("drafts").select("code,theme,data,status,expires_at,email,formula,validated_at").eq("code", code).maybeSingle();
   if (!d || new Date(d.expires_at) < new Date() || d.status === "published") return json({ error: "draft" }, 404);
-  // Le paiement n'est possible qu'après validation de la demande (valable 30 jours).
-  if (d.status !== "validated" || !d.validated_at || Date.now() - new Date(d.validated_at).getTime() > 30 * 86400_000) return json({ error: "not_validated" }, 403);
+  if (d.status === "draft" || d.status === "requested") {
+    // Paiement immédiat depuis la page de commande : formule, e-mail, CGV et renonciation obligatoires.
+    const f0 = String(b.formula ?? ""), e0 = String(b.email ?? "").trim().toLowerCase();
+    if (!["ess", "sig", "pre"].includes(f0)) return json({ error: "bad_formula" }, 400);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e0) || e0.length > 160) return json({ error: "bad_email" }, 400);
+    if (b.accepted_terms !== true || b.waiver !== true) return json({ error: "terms" }, 400);
+    const since = new Date(Date.now() - 3600_000).toISOString();
+    const { count } = await db.from("orders").select("id", { count: "exact", head: true }).gte("created_at", since);
+    if ((count ?? 0) > 60) return json({ error: "busy" }, 429);
+    const nd = { ...(d.data ?? {}), formule: f0 };
+    const { error: ue } = await db.from("drafts").update({ formula: f0, email: e0, accepted_terms_at: new Date().toISOString(), updated_at: new Date().toISOString(), data: nd }).eq("code", code);
+    if (ue) { console.error("draft", ue.message); return json({ error: "failed" }, 400); }
+    d.formula = f0; d.email = e0; d.data = nd;
+  } else if (d.status !== "validated" || !d.validated_at || Date.now() - new Date(d.validated_at).getTime() > 30 * 86400_000) {
+    // Demande validée à la main : lien de paiement valable 30 jours.
+    return json({ error: "not_validated" }, 403);
+  }
   const email = String(d.email ?? "");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "bad_email" }, 400);
   const formula = ["ess","sig","pre"].includes(d.formula) ? d.formula : "ess";
