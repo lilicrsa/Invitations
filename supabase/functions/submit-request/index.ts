@@ -11,6 +11,26 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const NAMES: Record<string, string> = { ess: "Essentiel", sig: "Signature", pre: "Prestige" };
 
+// Alerte à l'administratrice : e-mail (ADMIN_EMAIL + Resend) et/ou notification sur téléphone (NTFY_TOPIC, application gratuite ntfy). Ne bloque jamais le traitement.
+async function notifyAdmin(title: string, message: string, link: string, withMail = true): Promise<void> {
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+  try {
+    const key = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("MAIL_FROM"), to = Deno.env.get("ADMIN_EMAIL");
+    if (withMail && key && from && to) {
+      const html = `<div style="font-family:Arial,sans-serif;max-width:520px"><p><b>${esc(title)}</b></p><p>${esc(message).replace(/\n/g, "<br>")}</p><p><a href="${link}">Ouvrir l’administration</a></p></div>`;
+      const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from, to, subject: title, html }) });
+      if (!r.ok) console.error("notify mail", r.status, await r.text());
+    }
+  } catch (e) { console.error("notify mail", String(e)); }
+  try {
+    const topic = Deno.env.get("NTFY_TOPIC");
+    if (topic) {
+      const r = await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic, title, message, click: link, priority: 4, tags: ["bell"] }) });
+      if (!r.ok) console.error("notify ntfy", r.status);
+    }
+  } catch (e) { console.error("notify ntfy", String(e)); }
+}
+
 function layout(inner: string) {
   return `<div style="background:#f6f1e7;padding:24px 0"><div style="font-family:Georgia,serif;max-width:540px;margin:auto;background:#fff;border-radius:14px;overflow:hidden;color:#2a2230">
 <div style="background:#0a0e1c;color:#ecd9ae;text-align:center;padding:18px;font-size:22px;letter-spacing:.06em">Maison Opaline</div>
@@ -56,5 +76,6 @@ Deno.serve(async (req) => {
   const admin = Deno.env.get("ADMIN_EMAIL");
   if (admin) await mail(admin, `Nouvelle demande : ${title} (${data?.theme}, ${NAMES[formula]})`, layout(
     `<p><b>Nouvelle demande à valider</b></p><p>${esc(title)} · ${esc(data?.theme)} · ${NAMES[formula]}<br>Client : ${esc(email)}</p><p><a href="${SITE}admin.html">Ouvrir l’administration</a></p>`));
+  if (Deno.env.get("NTFY_TOPIC")) await notifyAdmin("🔔 Nouvelle demande à valider", `${title} · ${data?.theme ?? ""} · ${NAMES[formula]}\nClient : ${email}`, `${SITE}admin.html`, false);
   return json({ ok: true });
 });

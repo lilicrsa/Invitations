@@ -3,6 +3,27 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SITE = (Deno.env.get("SITE_URL") ?? "https://maisonopaline-invitations.fr/").replace(/\/?$/, "/");
 const te = new TextEncoder();
+const NAMES: Record<string, string> = { ess: "Essentiel", sig: "Signature", pre: "Prestige" };
+
+// Alerte à l'administratrice : e-mail (ADMIN_EMAIL + Resend) et/ou notification sur téléphone (NTFY_TOPIC, application gratuite ntfy). Ne bloque jamais le traitement.
+async function notifyAdmin(title: string, message: string, link: string): Promise<void> {
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+  try {
+    const key = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("MAIL_FROM"), to = Deno.env.get("ADMIN_EMAIL");
+    if (key && from && to) {
+      const html = `<div style="font-family:Arial,sans-serif;max-width:520px"><p><b>${esc(title)}</b></p><p>${esc(message).replace(/\n/g, "<br>")}</p><p><a href="${link}">Ouvrir l’administration</a></p></div>`;
+      const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from, to, subject: title, html }) });
+      if (!r.ok) console.error("notify mail", r.status, await r.text());
+    }
+  } catch (e) { console.error("notify mail", String(e)); }
+  try {
+    const topic = Deno.env.get("NTFY_TOPIC");
+    if (topic) {
+      const r = await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic, title, message, click: link, priority: 4, tags: ["bell"] }) });
+      if (!r.ok) console.error("notify ntfy", r.status);
+    }
+  } catch (e) { console.error("notify ntfy", String(e)); }
+}
 
 async function verify(raw: string, header: string, secret: string): Promise<boolean> {
   const parts = Object.fromEntries(header.split(",").map((p) => p.split("=") as [string, string]));
@@ -55,6 +76,8 @@ Deno.serve(async (req) => {
   if (l?.status === "paid") {
     const sent = await sendMail(l.email, { inv: `${SITE}${l.theme}/index.html?i=${l.slug}`, rep: (l.formula === "sig" || l.formula === "pre") ? `${SITE}reponses.html?t=${l.token}` : undefined, ref: l.order_ref, claim: `${SITE}contact.html?c=${l.order_ref}` });
     if (sent) await db.from("orders").update({ email_sent_at: new Date().toISOString() }).eq("stripe_session_id", s.id);
+    const amount = s.amount_total != null ? `${(s.amount_total / 100).toLocaleString("fr-FR")} ${String(s.currency ?? "eur").toUpperCase()}` : "";
+    await notifyAdmin("💰 Nouvelle commande payée", `Commande ${l.order_ref ?? ""}\n${l.theme ?? ""} · ${NAMES[l.formula] ?? l.formula ?? ""}${amount ? " · " + amount : ""}\nClient : ${l.email ?? email}`, `${SITE}admin.html`);
   }
   return new Response("ok", { status: 200 });
 });
