@@ -95,10 +95,9 @@
   .livebox .hint{ margin:.5rem 0 0; font-size:.8rem; }
   @media (max-width:760px){
     .p2grid{ grid-template-columns:1fr; gap:10px; }
-    .livebox{ order:-1; top:0; z-index:20; background:var(--nuit,#0b0f20); padding:4px 0 6px; margin:0 -16px; box-shadow:0 10px 18px rgba(0,0,0,.45); }
+    .livebox{ order:-1; position:static; padding:4px 0 6px; }
     .livebox .phone{ width:auto; height:58vh; max-width:94vw; aspect-ratio:390/760; border-width:4px; border-radius:24px; }
     .livebox .hint{ display:none; }
-    #form{ scroll-margin-top:calc(58vh + 16px); }
   }
   .fp-hide{ display:none !important; }
   .fphead{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:.4rem 0 .2rem; border-bottom:1px solid var(--trait); padding-bottom:.5rem; }
