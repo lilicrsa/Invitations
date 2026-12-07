@@ -100,12 +100,12 @@ function render(){
   if(window.musicBind) musicBind();
   autoSync();
 }
-const linkOf=i=>`${BASE}${i.theme}/index.html?i=${i.slug}`, respOf=i=>`${BASE}reponses.html?t=${i.response_token}`;
+const linkOf=i=>`${BASE}${i.theme}/index.html?i=${i.slug}`, respOf=i=>`${BASE}reponses.html?t=${i.response_token}`, editOf=i=>`${BASE}commande.html?e=${i.edit_token}`;
 const tagS=s=>`<span class="tag ${s==='paid'||s==='published'||s==='new'?'ok':''}">${esc(s)}</span>`;
 function rOrders(){ return DATA.orders.map(o=>{ const i=DATA.inv.find(x=>x.id===o.invitation_id);
   return `<div class="card"><div class="top"><b>${esc(o.email||'—')} ${tagS(o.status)}<span class="tag">${esc(o.formula)}</span></b><small>${fmt(o.created_at)} · ${(o.amount_cents/100).toFixed(2)} €</small></div>
   <div class="m"><b>${esc(o.order_ref||'')}</b> · Thème ${esc(o.theme)} · brouillon ${esc(o.draft_code)}${o.error?` · <span style="color:var(--err)">${esc(o.error)}</span>`:''}${o.email_sent_at?' · e-mail envoyé':' · e-mail non envoyé'}</div>
-  ${i?`<div class="acts"><button class="g" data-a="copyinv" data-i="${i.id}">Copier lien invitation</button><button class="g" data-a="copyresp" data-i="${i.id}">Copier lien réponses</button></div>`:''}</div>`; }).join(''); }
+  ${i?`<div class="acts"><button class="g" data-a="copyinv" data-i="${i.id}">Copier lien invitation</button><button class="g" data-a="copyresp" data-i="${i.id}">Copier lien réponses</button><button class="g" data-a="copyedit" data-i="${i.id}">Copier lien modification</button></div>`:''}</div>`; }).join(''); }
 function rDrafts(){ return DATA.drafts.filter(d=>['draft','submitted','published'].includes(d.status)).map(d=>{ const dd=d.data||{};
   return `<div class="card"><div class="top"><b>${esc(dd.title||dd.host_names||'(sans titre)')} ${tagS(d.status)}</b><small>${fmt(d.updated_at)}</small></div>
   <div class="m">${esc(d.theme)} · ${esc(dd.formule||'—')} · ${esc(d.email||'pas d’e-mail')} · code ${esc(d.code)}${d.etsy_order?' · commande '+esc(d.etsy_order):''}</div>
@@ -114,7 +114,7 @@ function rInv(){ return DATA.inv.map(i=>{ const exp=i.expires_at&&new Date(i.exp
   return `<div class="card"><div class="top"><b>${esc(i.title||i.slug)} ${i.is_published?'<span class="tag ok">publiée</span>':'<span class="tag bad">non publiée</span>'}${exp?'<span class="tag bad">expirée</span>':''}${i.is_demo?'<span class="tag">démo</span>':''}</b><small>${esc(i.theme)} · ${esc(i.formula||'—')}</small></div>
   <div class="m">${fmtd(i.event_date)} ${esc(i.event_time||'')} · ${esc(i.venue_name||'')} · expire le ${fmtd(i.expires_at)} · ${DATA.cnt[i.id]||0} réponse(s)</div>
   ${(Array.isArray(i.media)&&i.media.length)||(i.card_text&&i.card_text.photo)?`<div class="m">Souvenirs Prestige : ${(i.media||[]).map((m,k)=>`<a href="${esc(m.url)}" target="_blank" rel="noopener" style="color:var(--champ2)">cadre ${k+1} (${m.kind==='video'?'vidéo':'photo'})</a>`).join(' · ')}${i.card_text&&i.card_text.photo?` · <a href="${esc(i.card_text.photo)}" target="_blank" rel="noopener" style="color:var(--champ2)">photo de la carte</a>`:''}</div>`:''}
-  <div class="acts"><button class="g" data-a="copyinv" data-i="${i.id}">Lien invitation</button><button class="g" data-a="copyresp" data-i="${i.id}">Lien réponses</button>
+  <div class="acts"><button class="g" data-a="copyinv" data-i="${i.id}">Lien invitation</button><button class="g" data-a="copyresp" data-i="${i.id}">Lien réponses</button><button class="g" data-a="copyedit" data-i="${i.id}">Lien modification</button>
   <button class="g" data-a="toggle" data-i="${i.id}">${i.is_published?'Dépublier':'Publier'}</button><button class="g" data-a="extend" data-i="${i.id}">Prolonger</button><button class="g" data-a="edit" data-i="${i.id}">Modifier</button></div></div>`; }).join(''); }
 const REQ_LABEL={requested:'À valider',validated:'Validée · en attente de paiement',refused:'Refusée'};
 const MCATS=[['all','Tous'],['commande','Commandes'],['devis','Devis'],['paiement','Paiement'],['support','Support'],['presse','Presse'],['contact','Contact'],['autre','Autres'],['none','Non classés']];
@@ -265,6 +265,7 @@ async function act(a,id,btn){
     if(a==='copypay') return copy(`${BASE}commande.html?d=${id}`);
     if(a==='copyinv') return copy(linkOf(inv));
     if(a==='copyresp') return copy(respOf(inv));
+    if(a==='copyedit') return copy(editOf(inv));
     if(a==='toggle'){ await rpc('admin_set_published',{p_id:id,p_published:!inv.is_published}); toast('Fait'); return load(); }
     if(a==='extend'){ return dialog(`<h1 style="font-size:1.4rem">Prolonger « ${esc(inv.title)} »</h1><label>Nouvelle date de fin</label><input type="date" id="x-d" value="${(inv.expires_at||'').slice(0,10)}"><div class="acts"><button value="ok">Enregistrer</button><button class="g" value="cancel">Annuler</button></div>`,async()=>{ const v=$('x-d').value; if(!v) return; await rpc('admin_extend',{p_id:id,p_date:v}); toast('Prolongée'); load(); }); }
     if(a==='edit'){ const f=[['title','Titre'],['host_names','Noms'],['event_date','Date (AAAA-MM-JJ)'],['event_time','Heure'],['venue_name','Lieu'],['address','Adresse'],['maps_url','Lien itinéraire'],['contact_name','Contact'],['contact_phone','Téléphone'],['dress_code','Dress code']];

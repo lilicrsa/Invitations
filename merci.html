@@ -29,7 +29,8 @@ a.btn.g{ background:transparent; color:var(--champ); }
   <div class="note" id="mailnote"></div>
   <div class="box"><b>Lien de votre invitation</b><small>C'est ce lien que vous envoyez à vos invités.</small><div class="lk"><input id="l1" readonly><button data-c="l1">Copier</button></div><p style="margin:.7rem 0 0"><a class="btn g" id="v1" target="_blank" rel="noopener">Voir mon invitation</a></p></div>
   <div class="box" id="b2"><b>Lien de suivi des réponses</b><small>Gardez-le pour vous : il donne accès aux réponses de vos invités.</small><div class="lk"><input id="l2" readonly><button data-c="l2">Copier</button></div><p style="margin:.7rem 0 0"><a class="btn g" id="v2" target="_blank" rel="noopener">Voir les réponses</a></p></div>
-  <p style="color:var(--brume);font-size:.92rem">Conservez ces deux liens. Numéro de commande : <b id="oref"></b>. Une question, une correction ou une réclamation : <a id="claim" href="contact.html">écrivez-nous depuis cette page</a>, votre commande sera associée à votre message. Votre invitation reste en ligne jusqu'à trois mois après l'événement.</p>
+  <div class="box" id="b3"><b>Lien pour modifier votre invitation</b><small>Gardez-le pour vous : il permet de changer la date, le lieu, les textes… à tout moment, sans changer le lien de vos invités.</small><div class="lk"><input id="l3" readonly><button data-c="l3">Copier</button></div></div>
+  <p style="color:var(--brume);font-size:.92rem">Conservez ces liens. Numéro de commande : <b id="oref"></b>. Une question, une correction ou une réclamation : <a id="claim" href="contact.html">écrivez-nous depuis cette page</a>, votre commande sera associée à votre message. Votre invitation reste en ligne jusqu'à trois mois après l'événement.</p>
   <p style="text-align:center;margin:1.4rem 0 0"><a class="btn solid" href="index.html#modeles" style="display:inline-block;padding:.8rem 1.6rem;border-radius:999px;background:#E6D5AB;color:#0A0E1D;text-decoration:none;font-weight:600">Créer une autre invitation</a></p>
 </div>
 <footer class="lg"><a href="./">Accueil</a><a href="cgv.html">CGV</a><a href="contact.html">Contact</a></footer>
@@ -39,6 +40,7 @@ a.btn.g{ background:transparent; color:var(--champ); }
   <p style="text-align:center;color:var(--brume);margin:.2rem 0 .8rem">Merci ! Votre invitation est publiée.</p>
   <div class="box"><b>Lien de votre invitation</b><small>À envoyer à vos invités.</small><div class="lk"><input id="m1" readonly><button data-c="m1">Copier</button></div></div>
   <div class="box" id="mb2"><b>Lien de suivi des réponses</b><small>À garder pour vous : il donne accès aux réponses de vos invités.</small><div class="lk"><input id="m2" readonly><button data-c="m2">Copier</button></div></div>
+  <div class="box" id="mb3"><b>Lien pour modifier votre invitation</b><small>À garder pour vous : date, lieu, textes… modifiables à tout moment.</small><div class="lk"><input id="m3" readonly><button data-c="m3">Copier</button></div></div>
   <p class="note" id="ok-mail" style="margin:.8rem 0"></p>
   <div class="row"><button id="pdf-btn" type="button">Télécharger en PDF</button><button id="ok-close" type="button" class="g" style="background:transparent;color:var(--champ)">Fermer</button></div>
 </div></div>
@@ -56,12 +58,13 @@ async function poll(n){
     $('h').textContent='Votre invitation est en ligne ✨'; $('p').textContent='Merci pour votre commande.';
     const inv=BASE+j.theme+'/index.html?i='+encodeURIComponent(j.slug), rep=BASE+'reponses.html?t='+encodeURIComponent(j.token);
     $('l1').value=inv; $('v1').href=inv;
+    if(j.edit){ $('l3').value=BASE+'commande.html?e='+encodeURIComponent(j.edit); } else { $('b3').style.display='none'; }
     if(j.formula==='sig'||j.formula==='pre'){ $('l2').value=rep; $('v2').href=rep; } else { $('b2').style.display='none'; }
     $('mailnote').textContent = j.email_sent ? 'Ces liens vous ont aussi été envoyés par e-mail à '+j.email+'. Pensez à regarder vos courriers indésirables.' : 'Copiez dès maintenant ces liens : gardez-les précieusement.';
     if(j.order_ref){ $('oref').textContent=j.order_ref; $('claim').href='contact.html?c='+encodeURIComponent(j.order_ref); }
     $('res').style.display='block';
     const hasRep=(j.formula==='sig'||j.formula==='pre'); window.__L={inv,rep:hasRep?rep:null,ref:j.order_ref,email:j.email,sent:!!j.email_sent};
-    $('m1').value=inv; if(hasRep){ $('m2').value=rep; } else { $('mb2').style.display='none'; }
+    $('m1').value=inv; if(hasRep){ $('m2').value=rep; } else { $('mb2').style.display='none'; } if(j.edit){ $('m3').value=$('l3').value; } else { $('mb3').style.display='none'; }
     $('ok-mail').textContent = j.email_sent ? 'Un e-mail contenant ces liens a aussi été envoyé à '+j.email+'. Pensez à regarder vos courriers indésirables.' : 'Copiez et gardez bien ces liens. Un e-mail avec ces liens est envoyé à '+(j.email||'votre adresse de contact')+'.';
     $('ok-ov').classList.add('on'); return;
   }

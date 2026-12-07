@@ -212,6 +212,7 @@
         </div>
         <div class="fpnav" id="fpnav"><button type="button" class="btn ghost" id="fp-prev">Précédent</button><button type="button" class="btn" id="fp-next">Suivant</button></div>
         <div class="err" id="form-err" role="alert"></div>
+        <div id="edit-ok" class="care" style="display:none;margin-top:.8rem"></div>
         <div class="row"><button type="submit" class="btn" id="go-preview">Générer mon aperçu</button><button type="button" class="btn ghost" id="back-prev" style="display:none">Revoir mon dernier aperçu</button><button type="button" class="btn ghost" id="back1">Retour</button></div>
       </form>
     </div>
@@ -491,7 +492,7 @@
     $('fp-name').textContent = FP[fpCur][0]; $('fp-step').textContent = 'Page ' + (i + 1) + ' / ' + l.length;
     $('fp-prev').style.display = i ? '' : 'none'; $('fp-next').style.display = last ? 'none' : '';
     $('fpnav').style.display = l.length > 1 ? '' : 'none';
-    const row = $('go-preview').closest('.row'); if(row) row.classList.toggle('fp-hide', !last);
+    const row = $('go-preview').closest('.row'); if(row) row.classList.toggle('fp-hide', !last && !document.body.classList.contains('editing'));
     liveSoon(0);
   }
   window.fpGo = k => { if(!fpList().includes(k)) return; fpCur = k; fpRender(); };
@@ -717,6 +718,42 @@
     if(e.source !== $('frame').contentWindow) return;
     e.source.postMessage({ type:'live', inv:liveInv }, location.origin);
   });
+
+  // ---- modification d'une invitation publiée (lien privé envoyé au client) : ?e=<jeton>
+  const EDIT_TOKEN = (new URLSearchParams(location.search).get('e') || '').replace(/[^A-Za-z0-9]/g, '');
+  let editSlug = '', editFormula = '';
+  $('form').addEventListener('submit', async e => {
+    if(!EDIT_TOKEN) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const err = $('form-err'), ok = $('edit-ok'); err.textContent = ''; ok.style.display = 'none';
+    const d = collect(); if(!d.title){ fpGo('card'); return err.textContent = 'Merci d’indiquer le titre.'; }
+    const b = $('go-preview'), lab = b.textContent; b.disabled = true; b.textContent = 'Enregistrement…';
+    try{
+      await rpc('update_invitation_by_token', { p_token:EDIT_TOKEN, p_data:d });
+      const url = location.origin + location.pathname.replace(/commande\.html$/, '') + theme + '/index.html?i=' + editSlug;
+      ok.innerHTML = '<b>Modifications enregistrées.</b> Vos invités voient déjà la nouvelle version, avec le même lien : <a href="' + url + '" target="_blank" rel="noopener">voir mon invitation</a>.';
+      ok.style.display = '';
+    }catch(x){ err.textContent = 'L’enregistrement n’a pas abouti. Réessayez dans un instant.'; }
+    b.disabled = false; b.textContent = lab;
+  }, true);
+  if(EDIT_TOKEN) (async function(){
+    document.body.classList.add('editing');
+    const h = document.querySelector('header h1'), hp = document.querySelector('header p');
+    if(h) h.textContent = 'Modifier votre invitation';
+    if(hp) hp.textContent = 'Changez vos informations : vos invités voient la nouvelle version dès l’enregistrement, avec le même lien.';
+    ['how','steps','modes','back1','back-prev','change-theme','media-box'].forEach(id => { const x = $(id); if(x) x.style.display = 'none'; });
+    try{
+      const r = await rpc('get_invitation_for_edit', { p_token:EDIT_TOKEN });
+      if(!r || !THEMES[r.theme]) throw 0;
+      editSlug = r.slug; editFormula = r.formula || '';
+      theme = r.theme; fill(r.data, ''); setMode('full'); pick(r.theme, true); go(2);
+      ['how','steps','modes','back1','back-prev','change-theme','media-box'].forEach(id => { const x = $(id); if(x) x.style.display = 'none'; });
+      if(editFormula === 'ess'){ const rl = $('f-rsvp').closest('label'); rl.style.opacity = .5; $('f-rsvp').checked = false; $('f-rsvp').disabled = true; }
+      $('go-preview').textContent = 'Enregistrer mes modifications';
+    }catch(_){
+      $('p2').innerHTML = '<div class="card"><p>Ce lien de modification n’est pas valide ou l’invitation a expiré. Écrivez-nous depuis la page <a href="contact.html">Contact</a>.</p></div>'; go(2);
+    }
+  })();
 
   $('form').addEventListener('submit', e => {
     e.preventDefault(); const err = $('form-err'); err.textContent = '';
