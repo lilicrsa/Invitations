@@ -171,6 +171,8 @@
         <label for="f-title" id="l-title">Titre</label>
         <input type="text" id="f-title" maxlength="120">
         <p class="hint" id="h-title"></p>
+          <label for="f-host" id="l-host" style="display:none">Texte sous le ruban</label>
+          <input type="text" id="f-host" maxlength="40" style="display:none" placeholder="Ex. entre filles">
         <div class="grid2">
           <div><label for="f-date">Date de l'événement</label><input type="date" id="f-date"></div>
           <div><label for="f-th">Heure <i>(facultatif)</i></label><div class="tsel"><select id="f-th" aria-label="Heure"></select><span>h</span><select id="f-tm" aria-label="Minutes"></select></div><input type="hidden" id="f-time"></div>
@@ -189,7 +191,6 @@
           <p class="hint" id="media-note"></p>
         </div>
         <div id="full-fields" style="display:none">
-          <input type="hidden" id="f-host">
           <label for="f-venue">Nom du lieu <span class="req" id="rq1" style="display:none">*</span></label>
           <input type="text" id="f-venue" maxlength="60" placeholder="Ex. Salle des Fêtes">
           <p class="hint">Ce nom s'affiche sur la carte : restez court.</p>
@@ -399,6 +400,8 @@
     const fixedT = ['noel','gender-reveal'].includes(k);
     [$('l-title'), $('f-title'), $('h-title')].forEach(e => e.style.display = fixedT ? 'none' : '');
     if(fixedT) $('f-title').value = t.title;
+    const subT = k === 'jeux'; $('l-host').style.display = $('f-host').style.display = subT ? '' : 'none';
+    if(subT && !$('f-host').value) $('f-host').value = 'entre filles'; if(!subT) $('f-host').value = '';
     clearMedia(); renderMedia(); if(window.loadMediaSpec) loadMediaSpec(k).then(() => { if(theme === k) renderMedia(); }); go(2);
   }
   $('change-theme').addEventListener('click', () => go(1));
@@ -441,7 +444,7 @@
   // ---- formulaire par pages, avec la page correspondante de l'invitation en direct
   const FP = { card:['La carte','t-card'], merci:['Le mot pour vos invités','t-merci'], lieu:['Le lieu','t-lieu'], contact:['Les contacts','t-contact'], prog:['Le programme','t-prog'], dress:['Le dress code','t-dress'], rsvp:['Les réponses des invités','t-rsvp'], music:['La musique','t-card'], media:['Vos souvenirs','t-frames'] };
   const FPEL = {
-    card:[$('l-title'), $('f-title'), $('h-title'), $('f-date').closest('.grid2')],
+    card:[$('l-title'), $('f-title'), $('h-title'), $('l-host'), $('f-host'), $('f-date').closest('.grid2')],
     merci:[document.querySelector('label[for=f-msg]'), $('f-msg')],
     lieu:[document.querySelector('label[for=f-venue]'), $('f-venue'), $('f-venue').nextElementSibling, document.querySelector('label[for=f-address]'), $('f-address')],
     contact:[$('contacts').previousElementSibling, $('contacts'), $('add-contact')],
