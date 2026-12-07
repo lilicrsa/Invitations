@@ -398,8 +398,8 @@
     $('chosen-img').src = t.img + '?v=3'; $('chosen-name').textContent = t.name;
     $('l-title').textContent = t.titleLabel; $('h-title').textContent = t.titleHint;
     if(!keepValues){ if(!$('f-title').value || Object.values(THEMES).some(x => x.title === $('f-title').value)) $('f-title').value = t.title; }
-    // modèles dont le titre est dessiné dans l'image (Noël, Gender Reveal) : pas de champ titre, il ne changerait rien
-    const fixedT = ['noel','gender-reveal'].includes(k);
+    // modèles sans titre affiché (Noël, Gender Reveal : dans l'image ; Or & Noir, Fun to be One : âge / prénom saisis à part) : pas de champ titre, il ne changerait rien
+    const fixedT = ['noel','gender-reveal','ornoir','funone'].includes(k);
     [$('l-title'), $('f-title'), $('h-title')].forEach(e => e.style.display = fixedT ? 'none' : '');
     if(fixedT) $('f-title').value = t.title;
     if(!keepValues) cardVals = {}; renderCardExtra();
@@ -541,12 +541,19 @@
   $('add-prog').addEventListener('click', () => addRow());
 
   // ---- formulaire <-> données
+  // titre interne (nom de l'invitation) déduit des champs de la carte quand il n'est pas affiché
+  function autoTitle(){
+    const v = k => { const e = $('f-ct-' + k); return e ? e.value.trim() : ''; };
+    if(theme === 'ornoir'){ const a = v('age').replace(/\s*ans?$/i, ''); return a ? 'Les ' + a + ' ans' : 'Anniversaire'; }
+    if(theme === 'funone'){ const n = v('name'); return n ? 'Le 1er anniversaire de ' + n : 'Le 1er anniversaire'; }
+    return $('f-title').value.trim();
+  }
   function collect(){
     const t = $('f-time').value ? $('f-time').value.replace(':', 'h') : '';
     const addr = $('f-address').value.trim(), venue = $('f-venue').value.trim();
     const q = encodeURIComponent((venue && addr ? venue + ' ' : venue) + addr);
     return {
-      title: $('f-title').value.trim(), host_names: $('f-host').value.trim(), event_date: $('f-date').value || null, event_time: t,
+      title: autoTitle(), host_names: $('f-host').value.trim(), event_date: $('f-date').value || null, event_time: t,
       venue_name: venue, address: addr, maps_url: (venue || addr) ? 'https://www.google.com/maps/search/?api=1&query=' + q : '',
       contact_name: $('f-cname').value.trim(), contact_phone: $('f-cphone').value.trim(), message: $('f-msg').value.trim(), dress_code: $('f-dress').value.trim(),
       rsvp_enabled: $('f-rsvp').checked, music_pick: musicPick || '', card_text: cardText(),
