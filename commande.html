@@ -84,6 +84,9 @@
   .prog-row{ display:grid; grid-template-columns:92px 1fr auto; gap:8px; margin-bottom:8px; align-items:start; }
   .prog-row .full{ grid-column:2 / 4; }
   @media (max-width:560px){ .prog-row{ grid-template-columns:1fr auto; } .prog-row input:first-child{ grid-column:1 / 3; } .prog-row .full{ grid-column:1 / 3; } }
+  .ct-row{ display:grid; grid-template-columns:1fr 1fr auto; gap:8px; margin-bottom:8px; align-items:start; }
+  @media (max-width:560px){ .ct-row{ grid-template-columns:1fr auto; } .ct-row input:nth-child(2){ grid-column:1 / 2; grid-row:2; } }
+  .tsel{ display:flex; gap:8px; align-items:center; } .tsel select{ flex:1; width:100%; font:inherit; font-size:1.05rem; padding:.75rem .85rem; border-radius:12px; border:1px solid rgba(231,213,168,.38); background:#0d1228; color:var(--champ); color-scheme:dark; text-align:center; } .tsel select:focus{ outline:none; border-color:var(--champ); box-shadow:0 0 0 3px rgba(231,213,168,.18); } .tsel span{ color:var(--champ); font-size:1.2rem; }
   .x{ border:1px solid var(--trait); background:none; color:var(--champ); width:38px; height:38px; border-radius:50%; font-size:1.1rem; cursor:pointer; }
   .btn{ display:inline-block; font:600 .95rem 'Manrope',sans-serif; cursor:pointer; padding:.85rem 1.6rem; border-radius:999px; text-decoration:none; text-align:center; border:1px solid var(--champ); background:var(--champ); color:var(--nuit); }
   .btn:hover,.btn:focus-visible{ background:#fff3d1; outline:none; }
@@ -153,7 +156,7 @@
         <p class="hint" id="h-title"></p>
         <div class="grid2">
           <div><label for="f-date">Date de l'événement</label><input type="date" id="f-date"></div>
-          <div><label for="f-time">Heure <i>(facultatif)</i></label><input type="time" id="f-time"></div>
+          <div><label for="f-th">Heure <i>(facultatif)</i></label><div class="tsel"><select id="f-th" aria-label="Heure"></select><span>h</span><select id="f-tm" aria-label="Minutes"></select></div><input type="hidden" id="f-time"></div>
         </div>
         <label for="f-msg">Message pour vos invités <i>(facultatif)</i></label>
         <textarea id="f-msg" maxlength="600"></textarea>
@@ -176,16 +179,17 @@
           <p class="hint">Ce nom s'affiche sur la carte : restez court.</p>
           <label for="f-address">Adresse complète <span class="req" id="rq2" style="display:none">*</span> <i>(pour les boutons d'itinéraire)</i></label>
           <input type="text" id="f-address" maxlength="240" placeholder="Ex. 12 rue des Lilas, 75000 Paris">
-          <div class="grid2">
-            <div><label for="f-cname">Contact <i>(prénom)</i></label><input type="text" id="f-cname" maxlength="80"></div>
-            <div><label for="f-cphone">Téléphone du contact</label><input type="tel" id="f-cphone" maxlength="30"></div>
-          </div>
+          <label>Contacts <i>(prénom et téléphone, 4 maximum)</i></label>
+          <div id="contacts"></div>
+          <button type="button" class="btn ghost" id="add-contact" style="padding:.55rem 1.1rem;margin-bottom:.4rem">+ Ajouter un contact</button>
+          <input type="hidden" id="f-cname"><input type="hidden" id="f-cphone">
           <label for="f-dress">Dress code <i>(facultatif)</i></label>
           <input type="text" id="f-dress" maxlength="160" placeholder="Ex. Tenue élégante">
           <label>Programme <i>(facultatif, 8 étapes maximum — l'heure est facultative)</i></label>
           <div id="prog"></div>
           <button type="button" class="btn ghost" id="add-prog" style="padding:.55rem 1.1rem">+ Ajouter une étape</button>
           <label class="switch"><input type="checkbox" id="f-rsvp" checked> Permettre aux invités de répondre (présence, nombre de personnes)</label>
+          <p class="hint" style="margin-top:-.2rem">Les réponses des invités sont incluses dans la prestation <b>Signature</b>, que vous choisirez à l’étape « Commander ». Avec Essentiel, cette case n’a pas d’effet.</p>
         </div>
         <div class="err" id="form-err" role="alert"></div>
         <div class="row"><button type="submit" class="btn" id="go-preview">Générer mon aperçu</button><button type="button" class="btn ghost" id="back-prev" style="display:none">Revoir mon dernier aperçu</button><button type="button" class="btn ghost" id="back1">Retour</button></div>
@@ -377,6 +381,40 @@
   $('change-theme').addEventListener('click', () => go(1));
   $('back1').addEventListener('click', () => go(1));
 
+  // ---- heure : listes heures / minutes, la valeur reste au format HH:MM dans #f-time
+  (function(){
+    const th = $('f-th'), tm = $('f-tm');
+    th.innerHTML = '<option value="">--</option>' + Array.from({length:24}, (_, i) => '<option>' + String(i).padStart(2, '0') + '</option>').join('');
+    tm.innerHTML = ['00','15','30','45'].map(m => '<option>' + m + '</option>').join('');
+    const sync = () => { $('f-time').value = th.value ? th.value + ':' + tm.value : ''; };
+    th.addEventListener('change', sync); tm.addEventListener('change', sync);
+    window.setTimeSel = v => { const m = String(v || '').match(/^(\d{1,2})[:h](\d{2})/); th.value = m ? m[1].padStart(2, '0') : '';
+      if(m){ const mm = m[2]; if(![...tm.options].some(o => o.value === mm)){ const o = document.createElement('option'); o.textContent = mm; tm.appendChild(o); } tm.value = mm; } else tm.value = '00'; sync(); };
+  })();
+  // ---- contacts : plusieurs lignes prénom + téléphone, enregistrées « Prénom / Prénom » et « 06… / 07… » (format lu par les modèles)
+  const cts = $('contacts');
+  function syncCt(){
+    const rows = [...cts.children].map(r => { const i = r.querySelectorAll('input'); return [i[0].value.trim().replace(/\//g, '-'), i[1].value.trim().replace(/\//g, ' ')]; }).filter(x => x[0] || x[1]);
+    $('f-cname').value = rows.map(x => x[0] || '-').join(' / '); $('f-cphone').value = rows.map(x => x[1] || '-').join(' / ');
+    $('add-contact').style.display = cts.children.length >= 4 ? 'none' : '';
+  }
+  function addCt(n, ph){
+    if(cts.children.length >= 4) return;
+    const r = document.createElement('div'); r.className = 'ct-row';
+    r.innerHTML = '<input type="text" maxlength="40" placeholder="Prénom"><input type="tel" maxlength="20" placeholder="Téléphone"><button type="button" class="x" aria-label="Supprimer">×</button>';
+    const i = r.querySelectorAll('input'); i[0].value = n || ''; i[1].value = ph || '';
+    i.forEach(x => x.addEventListener('input', syncCt));
+    r.querySelector('.x').addEventListener('click', () => { r.remove(); if(!cts.children.length) addCt(); syncCt(); });
+    cts.appendChild(r); syncCt();
+  }
+  window.setContacts = (nm, ph) => {
+    cts.innerHTML = ''; const a = String(nm || '').split(/\s*\/\s*/), b = String(ph || '').split(/\s*\/\s*/);
+    for(let k = 0; k < Math.min(4, Math.max(a.length, b.length)); k++){ const x = a[k] === '-' ? '' : (a[k] || ''), y = b[k] === '-' ? '' : (b[k] || ''); if(x || y || k === 0) addCt(x, y); }
+    if(!cts.children.length) addCt(); syncCt();
+  };
+  addCt();
+  $('add-contact').addEventListener('click', () => { addCt(); const l = cts.lastElementChild; if(l) l.querySelector('input').focus(); });
+
   // ---- programme
   const prog = $('prog');
   function addRow(v){
@@ -405,8 +443,8 @@
   }
   function fill(d, email){
     $('f-title').value = d.title || ''; $('f-host').value = d.host_names || ''; $('f-date').value = d.event_date || '';
-    const m = String(d.event_time || '').match(/^(\d{1,2})h(\d{2})$/); $('f-time').value = m ? m[1].padStart(2, '0') + ':' + m[2] : '';
-    $('f-venue').value = d.venue_name || ''; $('f-address').value = d.address || ''; $('f-cname').value = d.contact_name || ''; $('f-cphone').value = d.contact_phone || '';
+    const m = String(d.event_time || '').match(/^(\d{1,2})h(\d{2})$/); window.setTimeSel(m ? m[1] + ':' + m[2] : '');
+    $('f-venue').value = d.venue_name || ''; $('f-address').value = d.address || ''; window.setContacts(d.contact_name || '', d.contact_phone || '');
     $('f-msg').value = d.message || ''; $('f-dress').value = d.dress_code || ''; $('f-rsvp').checked = d.rsvp_enabled !== false; $('f-email').value = email || '';
     if(d.music_pick){ const t = musicList.find(x => x.id === d.music_pick); if(t){ musicPick = t.id; musicUrl = t.url; musicTitle = t.title; } else pendingPick = d.music_pick; musicSelNote && musicSelNote(); }
     prog.textContent = ''; (d.programme || []).forEach(addRow);
@@ -727,6 +765,7 @@
     try{
       pick(R.theme, true);
       Object.keys(R.fields || {}).forEach(id => { const e = $(id); if(e) e.value = R.fields[id]; });
+      if(R.fields){ window.setTimeSel(R.fields['f-time'] || ''); window.setContacts(R.fields['f-cname'] || '', R.fields['f-cphone'] || ''); }
       if($('f-rsvp')) $('f-rsvp').checked = R.rsvp !== false;
       if(R.mode) setMode(R.mode);
       if(R.formule){ formule = R.formule; document.querySelectorAll('#fm button').forEach(x => x.classList.toggle('on', x.dataset.f === formule)); }

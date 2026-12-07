@@ -1341,8 +1341,8 @@ function buildPages(inv){
     let list = [];
     if(Array.isArray(inv.contacts)) list = inv.contacts.map(c=>({name:c.name||'', role:c.role||'', phone:c.phone||''}));
     else if(inv.contact_name || inv.contact_phone){
-      const nm = String(inv.contact_name||'').split(/\s*(?:;|\/|\||\n| & | et )\s*/).filter(Boolean);
-      const ph = String(inv.contact_phone||'').split(/\s*(?:;|\/|\||\n)\s*/).filter(Boolean);
+      const nm = String(inv.contact_name||'').split(/\s*(?:;|\/|\||\n| & | et )\s*/).map(x=>x==='-'?'':x);
+      const ph = String(inv.contact_phone||'').split(/\s*(?:;|\/|\||\n)\s*/).map(x=>x==='-'?'':x);
       const n = Math.max(nm.length, ph.length, 1);
       for(let i=0;i<n;i++) list.push({name:nm[i]||'', role:'', phone:ph[i]||''});
     }
