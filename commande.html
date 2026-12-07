@@ -87,6 +87,20 @@
   .ct-row{ display:grid; grid-template-columns:1fr 1fr auto; gap:8px; margin-bottom:8px; align-items:start; }
   @media (max-width:560px){ .ct-row{ grid-template-columns:1fr auto; } .ct-row input:nth-child(2){ grid-column:1 / 2; grid-row:2; } }
   .tsel{ display:flex; gap:8px; align-items:center; } .tsel select{ flex:1; width:100%; font:inherit; font-size:1.05rem; padding:.75rem .85rem; border-radius:12px; border:1px solid rgba(231,213,168,.38); background:#0d1228; color:var(--champ); color-scheme:dark; text-align:center; } .tsel select:focus{ outline:none; border-color:var(--champ); box-shadow:0 0 0 3px rgba(231,213,168,.18); } .tsel span{ color:var(--champ); font-size:1.2rem; }
+  .p2grid{ display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:22px; align-items:start; }
+  .livebox{ position:sticky; top:14px; text-align:center; }
+  .livebox .phone{ width:100%; margin:0 auto; border-width:7px; border-radius:28px; }
+  .livebox .hint{ margin:.5rem 0 0; font-size:.8rem; }
+  @media (max-width:760px){
+    .p2grid{ grid-template-columns:1fr; gap:10px; }
+    .livebox{ order:-1; top:0; z-index:20; background:var(--nuit,#0b0f20); padding:6px 0 8px; margin:0 -16px; box-shadow:0 10px 18px rgba(0,0,0,.45); }
+    .livebox .phone{ width:auto; height:43vh; aspect-ratio:390/760; }
+    #form{ scroll-margin-top:calc(43vh + 30px); }
+  }
+  .fp-hide{ display:none !important; }
+  .fphead{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:.4rem 0 .2rem; border-bottom:1px solid var(--trait); padding-bottom:.5rem; }
+  .fphead b{ font-family:'Italiana',serif; font-weight:400; font-size:1.35rem; color:var(--champ); } .fphead span{ font-size:.82rem; color:var(--brume); white-space:nowrap; }
+  .fpnav{ display:flex; gap:10px; flex-wrap:wrap; margin-top:1.1rem; }
   .x{ border:1px solid var(--trait); background:none; color:var(--champ); width:38px; height:38px; border-radius:50%; font-size:1.1rem; cursor:pointer; }
   .btn{ display:inline-block; font:600 .95rem 'Manrope',sans-serif; cursor:pointer; padding:.85rem 1.6rem; border-radius:999px; text-decoration:none; text-align:center; border:1px solid var(--champ); background:var(--champ); color:var(--nuit); }
   .btn:hover,.btn:focus-visible{ background:#fff3d1; outline:none; }
@@ -143,6 +157,7 @@
   <!-- 2 : infos -->
   <section class="panel" id="p2">
     <h2>Vos informations</h2>
+    <div class="p2grid">
     <div class="card">
       <div class="chosen"><img id="chosen-img" alt=""><div><b id="chosen-name" style="font-family:'Italiana',serif;font-size:1.4rem;font-weight:400"></b><br><a id="change-theme">Changer de modèle</a></div></div>
       <div class="alert" id="complete-banner" style="display:none"><span class="t">Dernière étape avant de commander</span>Les informations fictives de l'aperçu express ont été retirées : il ne reste ici que <b>ce que vous avez saisi vous-même</b>. <b>Complétez maintenant les champs manquants</b> (lieu, adresse, programme…), puis générez un <b>aperçu complet</b> et vérifiez-le attentivement avant de passer commande.<br><br><b>Relisez chaque information avec attention</b> : l'invitation sera publiée à partir de ces données. Certaines choses pourront être ajustées en cours de route, mais mieux vaut qu'elles soient justes dès maintenant : chaque correction demande du temps et peut retarder la publication.</div>
@@ -151,6 +166,7 @@
         <button type="button" data-m="full"><b>Aperçu complet</b><small>Toutes vos informations, comme l'invitation finale.</small></button>
       </div>
       <form id="form" novalidate>
+        <div class="fphead"><b id="fp-name">La carte</b><span id="fp-step">Page 1 / 1</span></div>
         <label for="f-title" id="l-title">Titre</label>
         <input type="text" id="f-title" maxlength="120">
         <p class="hint" id="h-title"></p>
@@ -191,9 +207,12 @@
           <label class="switch"><input type="checkbox" id="f-rsvp" checked> Permettre aux invités de répondre (présence, nombre de personnes)</label>
           <p class="hint" style="margin-top:-.2rem">Les réponses des invités sont incluses dans la prestation <b>Signature</b>, que vous choisirez à l’étape « Commander ». Avec Essentiel, cette case n’a pas d’effet.</p>
         </div>
+        <div class="fpnav" id="fpnav"><button type="button" class="btn ghost" id="fp-prev">Précédent</button><button type="button" class="btn" id="fp-next">Suivant</button></div>
         <div class="err" id="form-err" role="alert"></div>
         <div class="row"><button type="submit" class="btn" id="go-preview">Générer mon aperçu</button><button type="button" class="btn ghost" id="back-prev" style="display:none">Revoir mon dernier aperçu</button><button type="button" class="btn ghost" id="back1">Retour</button></div>
       </form>
+    </div>
+    <aside class="livebox" id="livebox" aria-label="Aperçu en direct"><div class="phone" id="lphone"><iframe id="lframe" title="Aperçu en direct de votre invitation"></iframe></div><p class="hint">En direct : la page de l’invitation que vous remplissez</p></aside>
     </div>
   </section>
 
@@ -415,6 +434,60 @@
   addCt();
   $('add-contact').addEventListener('click', () => { addCt(); const l = cts.lastElementChild; if(l) l.querySelector('input').focus(); });
 
+  // ---- formulaire par pages, avec la page correspondante de l'invitation en direct
+  const FP = { card:['La carte','t-card'], lieu:['Le lieu','t-lieu'], contact:['Les contacts','t-contact'], prog:['Le programme','t-prog'], dress:['Le dress code','t-dress'], rsvp:['Les réponses des invités','t-rsvp'], music:['La musique','t-card'], media:['Vos souvenirs','t-frames'] };
+  const FPEL = {
+    card:[$('l-title'), $('f-title'), $('h-title'), $('f-date').closest('.grid2'), document.querySelector('label[for=f-msg]'), $('f-msg'), document.querySelector('label[for=f-host]'), $('f-host')],
+    lieu:[document.querySelector('label[for=f-venue]'), $('f-venue'), $('f-venue').nextElementSibling, document.querySelector('label[for=f-address]'), $('f-address')],
+    contact:[$('contacts').previousElementSibling, $('contacts'), $('add-contact')],
+    prog:[$('prog').previousElementSibling, $('prog'), $('add-prog')],
+    dress:[document.querySelector('label[for=f-dress]'), $('f-dress')],
+    rsvp:[$('f-rsvp').closest('label'), $('f-rsvp').closest('label').nextElementSibling],
+    music:[$('l-music'), $('mus-tabs'), $('mus-lib'), $('mus-own'), $('mus-sel')],
+    media:[$('media-box')]
+  };
+  let fpCur = 'card';
+  function fpList(){ const l = ['card']; if(mode === 'full') l.push('lieu', 'contact', 'prog', 'dress', 'rsvp'); l.push('music'); if($('media-box').style.display !== 'none') l.push('media'); return l; }
+  function fpRender(){
+    const l = fpList(); if(!l.includes(fpCur)) fpCur = 'card'; const i = l.indexOf(fpCur), last = i === l.length - 1;
+    Object.keys(FPEL).forEach(k => FPEL[k].forEach(e => { if(e) e.classList.toggle('fp-hide', k !== fpCur); }));
+    $('fp-name').textContent = FP[fpCur][0]; $('fp-step').textContent = 'Page ' + (i + 1) + ' / ' + l.length;
+    $('fp-prev').style.display = i ? '' : 'none'; $('fp-next').style.display = last ? 'none' : '';
+    $('fpnav').style.display = l.length > 1 ? '' : 'none';
+    const row = $('go-preview').closest('.row'); if(row) row.classList.toggle('fp-hide', !last);
+    liveSoon(0);
+  }
+  window.fpGo = k => { if(!fpList().includes(k)) return; fpCur = k; fpRender(); };
+  $('fp-next').addEventListener('click', () => { const l = fpList(); fpCur = l[Math.min(l.length - 1, l.indexOf(fpCur) + 1)]; fpRender(); $('form').scrollIntoView({ behavior:'smooth', block:'start' }); });
+  $('fp-prev').addEventListener('click', () => { const l = fpList(); fpCur = l[Math.max(0, l.indexOf(fpCur) - 1)]; fpRender(); $('form').scrollIntoView({ behavior:'smooth', block:'start' }); });
+  document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => setTimeout(fpRender, 0)));
+  // aperçu en direct : le modèle choisi, sans intro, redessiné à chaque saisie
+  let liveT = null, liveReady = false;
+  function liveSrc(){ const f = $('lframe'); if(!theme) return; if(f.dataset.t !== theme){ f.dataset.t = theme; liveReady = false; f.src = theme + '/?edit=1&i=apercu'; } }
+  function liveSoon(ms){ clearTimeout(liveT); liveT = setTimeout(liveSend, ms == null ? 220 : ms); }
+  function liveSend(){
+    if(!theme || !$('p2').classList.contains('on')) return; liveSrc(); if(!liveReady) return;
+    const d = collect(), H = THEMES[theme] || {};
+    if(!d.title) d.title = (String(H.titleHint || '').replace(/^Ex\.\s*/, '')) || 'Votre titre';
+    if(!d.event_date){ const t = new Date(Date.now() + 120 * 864e5); d.event_date = t.toISOString().slice(0, 10); }
+    if(mode === 'full'){   // page en cours encore vide : on montre un exemple pour qu'elle s'affiche
+      if(fpCur === 'lieu' && !d.venue_name && !d.address){ d.venue_name = FICT.venue_name; d.address = FICT.address; }
+      if(fpCur === 'contact' && !d.contact_name && !d.contact_phone){ d.contact_name = FICT.contact_name; d.contact_phone = FICT.contact_phone; }
+      if(fpCur === 'prog' && !(d.programme || []).length) d.programme = FICT.programme;
+      if(fpCur === 'dress' && !d.dress_code) d.dress_code = FICT.dress_code;
+    }
+    const keep = pv; pv = 'sig'; let inv; try{ inv = buildInv(d); }finally{ pv = keep; }
+    if(fpCur === 'rsvp') inv.rsvp_enabled = true;
+    inv.is_demo = false;   // fidèle à l'invitation publiée : pas de lieu ni de témoins de démonstration
+    try{ $('lframe').contentWindow.postMessage({ type:'edit', inv:inv, page:FP[fpCur][1] }, location.origin); }catch(_){}
+  }
+  window.addEventListener('message', e => { if(e.origin === location.origin && e.data && e.data.type === 'edit-ready' && e.source === $('lframe').contentWindow){ liveReady = true; liveSoon(0); } });
+  $('form').addEventListener('input', () => liveSoon()); $('form').addEventListener('change', () => liveSoon());
+  $('form').addEventListener('click', e => { if(e.target.closest('button')) liveSoon(); });
+  new MutationObserver(() => { if($('p2').classList.contains('on')){ liveSrc(); fpRender(); } }).observe($('p2'), { attributes:true, attributeFilter:['class'] });
+  new MutationObserver(() => fpRender()).observe($('media-box'), { attributes:true, attributeFilter:['style'] });
+  regPhone($('lphone'));
+
   // ---- programme
   const prog = $('prog');
   function addRow(v){
@@ -598,10 +671,10 @@
   $('form').addEventListener('submit', e => {
     e.preventDefault(); const err = $('form-err'); err.textContent = '';
     const d = collect();
-    if(!d.title) return err.textContent = 'Merci d’indiquer le titre.';
-    if(!d.event_date) return err.textContent = 'Merci d’indiquer la date de l’événement.';
+    if(!d.title){ fpGo('card'); return err.textContent = 'Merci d’indiquer le titre.'; }
+    if(!d.event_date){ fpGo('card'); return err.textContent = 'Merci d’indiquer la date de l’événement.'; }
     document.querySelectorAll('.miss').forEach(x => x.classList.remove('miss'));
-    if(mode === 'full'){ const bad = !d.venue_name ? $('f-venue') : (!d.address ? $('f-address') : null); if(bad){ bad.classList.add('miss'); bad.focus(); return err.textContent = bad === $('f-venue') ? 'Merci d’indiquer le nom du lieu.' : 'Merci d’indiquer l’adresse complète : elle sert aux boutons d’itinéraire.'; } }
+    if(mode === 'full'){ const bad = !d.venue_name ? $('f-venue') : (!d.address ? $('f-address') : null); if(bad){ bad.classList.add('miss'); fpGo('lieu'); bad.focus(); return err.textContent = bad === $('f-venue') ? 'Merci d’indiquer le nom du lieu.' : 'Merci d’indiquer l’adresse complète : elle sert aux boutons d’itinéraire.'; } }
     pv = 'sig'; liveInv = buildInv(d); showPreview();
   });
 
@@ -630,7 +703,7 @@
   $('validate').addEventListener('click', () => {
     if(mode === 'express'){
       setMode('full'); $('complete-banner').style.display = ''; $('modes').style.display = 'none'; $('form-err').textContent = ''; go(2);
-      setTimeout(() => { const f = $('f-venue'); f.classList.add('miss'); f.focus({ preventScroll:true }); $('complete-banner').scrollIntoView({ behavior:'smooth', block:'start' }); }, 350); return; }
+      setTimeout(() => { fpGo('lieu'); const f = $('f-venue'); f.classList.add('miss'); f.focus({ preventScroll:true }); $('complete-banner').scrollIntoView({ behavior:'smooth', block:'start' }); }, 350); return; }
     showPrices(); go(4);
   });
   $('make-code').addEventListener('click', async () => {

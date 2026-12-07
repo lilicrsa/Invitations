@@ -474,11 +474,11 @@ html.fr{ font-size:clamp(12px,4.44vw,18px)!important }
 .dv8 .g b + b::before{ content:''; position:absolute; left:0; top:10%; bottom:10%; width:1px; background:linear-gradient(180deg,transparent,rgba(176,122,46,.9),transparent) }
 .fgrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:clamp(.8rem,3vw,1.4rem); width:min(92vw,34rem); }
   .fgrid.n1{ grid-template-columns:1fr; width:min(70vw,20rem); }
-  .fr{ position:relative; aspect-ratio:3/4; padding:7px; border-radius:6px; background:linear-gradient(135deg,#f6e3a8,#b98b34 45%,#f2d98b 70%,#a67420); box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.45); opacity:0; transform:translateY(18px) rotate(var(--r,0deg)); transition:opacity .8s ease, transform .8s ease; }
-  .fr.in{ opacity:1; transform:translateY(0) rotate(var(--r,0deg)); }
-  .fr:nth-child(odd){ --r:-1.2deg; } .fr:nth-child(even){ --r:1.2deg; }
-  .fr .in2{ position:absolute; inset:7px; overflow:hidden; border-radius:2px; box-shadow:inset 0 0 0 2px rgba(80,50,10,.55); background:#222; }
-  .fr img,.fr video{ width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+  div.fr{ position:relative; aspect-ratio:3/4; padding:7px; border-radius:6px; background:linear-gradient(135deg,#f6e3a8,#b98b34 45%,#f2d98b 70%,#a67420); box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.45); opacity:0; transform:translateY(18px) rotate(var(--r,0deg)); transition:opacity .8s ease, transform .8s ease; }
+  div.fr.in{ opacity:1; transform:translateY(0) rotate(var(--r,0deg)); }
+  div.fr:nth-child(odd){ --r:-1.2deg; } div.fr:nth-child(even){ --r:1.2deg; }
+  div.fr .in2{ position:absolute; inset:7px; overflow:hidden; border-radius:2px; box-shadow:inset 0 0 0 2px rgba(80,50,10,.55); background:#222; }
+  div.fr img,div.fr video{ width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
   /* ===== THEME galerie ===== */
 #stage{ --h:100svh }
 :root{ --or:#B07A2E; --or2:#E8CB83; --encre:#4A2418; --creme:#fbf3e6 }
@@ -1503,7 +1503,24 @@ async function loadInfos(){
     tabs0El.innerHTML = '<section class="tab on"><div class="body"><div class="status">Impossible de charger les informations pour le moment.</div></div></section>';
   }
 }
-loadInfos();
+// mode édition (page de commande) : sans intro ni musique ; la page de l'invitation demandée se redessine à chaque saisie
+const EDIT = new URLSearchParams(location.search).get('edit');
+if(EDIT){
+  (function(){
+    const st = document.createElement('style'); st.textContent = '#intro,#glow,#skip-btn,#music-btn{display:none!important} #app{opacity:1!important;visibility:visible!important}'; document.head.appendChild(st);
+    const app = document.getElementById('app'); if(app) app.classList.add('show');
+    let want = 't-card';
+    const goPage = () => { const i = Math.max(0, TABS.findIndex(t => t.classList.contains(want))); track.scrollTo({ top:i * track.clientHeight, behavior:'auto' }); };
+    window.addEventListener('message', e => {
+      if(e.origin !== location.origin || !e.data || e.data.type !== 'edit') return;
+      want = e.data.page || 't-card';
+      try{ mount(e.data.inv); }catch(err){ console.error(err); }
+      requestAnimationFrame(() => { goPage(); setTimeout(goPage, 60); });
+    });
+    try{ parent.postMessage({ type:'edit-ready' }, location.origin); }catch(_){}
+  })();
+} else loadInfos();
+
 
 </script>
 </body>

@@ -1384,7 +1384,24 @@ async function loadInfos(){
     tabs0El.innerHTML = '<section class="tab on"><div class="body"><div class="status">Impossible de charger les informations pour le moment.</div></div></section>';
   }
 }
-loadInfos();
+// mode édition (page de commande) : sans intro ni musique ; la page de l'invitation demandée se redessine à chaque saisie
+const EDIT = new URLSearchParams(location.search).get('edit');
+if(EDIT){
+  (function(){
+    const st = document.createElement('style'); st.textContent = '#intro,#glow,#skip-btn,#music-btn{display:none!important} #app{opacity:1!important;visibility:visible!important}'; document.head.appendChild(st);
+    const app = document.getElementById('app'); if(app) app.classList.add('show');
+    let want = 't-card';
+    const goPage = () => { const i = Math.max(0, TABS.findIndex(t => t.classList.contains(want))); track.scrollTo({ top:i * track.clientHeight, behavior:'auto' }); };
+    window.addEventListener('message', e => {
+      if(e.origin !== location.origin || !e.data || e.data.type !== 'edit') return;
+      want = e.data.page || 't-card';
+      try{ mount(e.data.inv); }catch(err){ console.error(err); }
+      requestAnimationFrame(() => { goPage(); setTimeout(goPage, 60); });
+    });
+    try{ parent.postMessage({ type:'edit-ready' }, location.origin); }catch(_){}
+  })();
+} else loadInfos();
+
 
 </script>
 </body>
