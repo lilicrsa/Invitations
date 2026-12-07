@@ -177,7 +177,8 @@
           <div><label for="f-date">Date de l'événement</label><input type="date" id="f-date"></div>
           <div><label for="f-th">Heure <i>(facultatif)</i></label><div class="tsel"><select id="f-th" aria-label="Heure"></select><span>h</span><select id="f-tm" aria-label="Minutes"></select></div><input type="hidden" id="f-time"></div>
         </div>
-        <label for="f-msg">Message pour vos invités <i>(facultatif)</i></label>
+        <div id="card-extra"></div>
+          <label for="f-msg">Message pour vos invités <i>(facultatif)</i></label>
         <textarea id="f-msg" maxlength="600"></textarea>
         <label id="l-music">Musique <i>(facultatif)</i></label>
         <div class="mus-tabs" id="mus-tabs"><button type="button" data-m="lib" id="mus-tab-lib" >Notre bibliothèque</button><button type="button" data-m="own" class="on" id="mus-tab-own">Ma musique</button></div>
@@ -400,6 +401,7 @@
     const fixedT = ['noel','gender-reveal'].includes(k);
     [$('l-title'), $('f-title'), $('h-title')].forEach(e => e.style.display = fixedT ? 'none' : '');
     if(fixedT) $('f-title').value = t.title;
+    if(!keepValues) cardVals = {}; renderCardExtra();
     const subT = k === 'jeux'; $('l-host').style.display = $('f-host').style.display = subT ? '' : 'none';
     if(subT && !$('f-host').value) $('f-host').value = 'entre filles'; if(!subT) $('f-host').value = '';
     clearMedia(); renderMedia(); if(window.loadMediaSpec) loadMediaSpec(k).then(() => { if(theme === k) renderMedia(); }); go(2);
@@ -441,10 +443,35 @@
   addCt();
   $('add-contact').addEventListener('click', () => { addCt(); const l = cts.lastElementChild; if(l) l.querySelector('input').focus(); });
 
+  // ---- textes de la carte propres à chaque modèle (ce qui est réellement modifiable sur sa carte)
+  var WED_CARD = [
+    { k:'intro', l:'Phrase d’invitation', ta:1, d:'ont le plaisir de vous inviter à célébrer leur mariage' },
+    { k:'monogram', l:'Monogramme', i:'Ex. C&T — laissez vide pour vos initiales', max:8 },
+    { k:'closing', l:'Phrase de conclusion', ta:1, d:'Votre présence à nos côtés sera notre plus beau cadeau.' } ];
+  var CARDF = {
+    palais: WED_CARD, boheme: WED_CARD,
+    galerie: [ { k:'message1', l:'Premier texte de la carte', ta:1, d:'Il est des histoires qui s’écrivent à deux\net des bonheurs qui se partagent\nà plusieurs.' } ],
+    ornoir: [ { k:'age', l:'Âge fêté', i:'Ex. 30', max:6 }, { k:'slogan', l:'Phrase de la carte', ta:1, d:'Une occasion en or\nde faire la fête.' } ],
+    funone: [ { k:'name', l:'Prénom de l’enfant', i:'Ex. Léo', max:30 }, { k:'phrase', l:'Phrase de la carte', ta:1, d:'Je t’invite à fêter\nmon 1er anniversaire !' } ]
+  };
+  var cardVals = {};
+  function renderCardExtra(){
+    const box = $('card-extra'), F = (CARDF || {})[theme] || []; box.innerHTML = '';
+    F.forEach(f => {
+      const id = 'f-ct-' + f.k, lab = document.createElement('label'); lab.htmlFor = id; lab.innerHTML = f.l + ' <i>(modifiable)</i>';
+      const el = document.createElement(f.ta ? 'textarea' : 'input'); el.id = id; if(!f.ta) el.type = 'text'; else el.rows = 3;
+      el.maxLength = f.max || 300; if(f.i) el.placeholder = f.i;
+      el.value = cardVals[f.k] != null ? cardVals[f.k] : (f.d || '');
+      el.addEventListener('input', () => { cardVals[f.k] = el.value; });
+      box.appendChild(lab); box.appendChild(el);
+    });
+  }
+  function cardText(){ const o = {}; ((CARDF || {})[theme] || []).forEach(f => { const e = $('f-ct-' + f.k); if(e && e.value.trim() !== '') o[f.k] = e.value.replace(/\r/g, '').trim(); }); return o; }
+
   // ---- formulaire par pages, avec la page correspondante de l'invitation en direct
   const FP = { card:['La carte','t-card'], merci:['Le mot pour vos invités','t-merci'], lieu:['Le lieu','t-lieu'], contact:['Les contacts','t-contact'], prog:['Le programme','t-prog'], dress:['Le dress code','t-dress'], rsvp:['Les réponses des invités','t-rsvp'], music:['La musique','t-card'], media:['Vos souvenirs','t-frames'] };
   const FPEL = {
-    card:[$('l-title'), $('f-title'), $('h-title'), $('l-host'), $('f-host'), $('f-date').closest('.grid2')],
+    card:[$('l-title'), $('f-title'), $('h-title'), $('l-host'), $('f-host'), $('f-date').closest('.grid2'), $('card-extra')],
     merci:[document.querySelector('label[for=f-msg]'), $('f-msg')],
     lieu:[document.querySelector('label[for=f-venue]'), $('f-venue'), $('f-venue').nextElementSibling, document.querySelector('label[for=f-address]'), $('f-address')],
     contact:[$('contacts').previousElementSibling, $('contacts'), $('add-contact')],
@@ -521,12 +548,13 @@
       title: $('f-title').value.trim(), host_names: $('f-host').value.trim(), event_date: $('f-date').value || null, event_time: t,
       venue_name: venue, address: addr, maps_url: (venue || addr) ? 'https://www.google.com/maps/search/?api=1&query=' + q : '',
       contact_name: $('f-cname').value.trim(), contact_phone: $('f-cphone').value.trim(), message: $('f-msg').value.trim(), dress_code: $('f-dress').value.trim(),
-      rsvp_enabled: $('f-rsvp').checked, music_pick: musicPick || '',
+      rsvp_enabled: $('f-rsvp').checked, music_pick: musicPick || '', card_text: cardText(),
       programme: [...prog.children].map(r => { const i = r.querySelectorAll('input'); return { time:i[0].value.trim(), title:i[1].value.trim(), description:i[2].value.trim() }; }).filter(x => x.title)
     };
   }
   function fill(d, email){
     $('f-title').value = d.title || ''; $('f-host').value = d.host_names || ''; $('f-date').value = d.event_date || '';
+    cardVals = Object.assign({}, d.card_text || {}); renderCardExtra();
     const m = String(d.event_time || '').match(/^(\d{1,2})h(\d{2})$/); window.setTimeSel(m ? m[1] + ':' + m[2] : '');
     $('f-venue').value = d.venue_name || ''; $('f-address').value = d.address || ''; window.setContacts(d.contact_name || '', d.contact_phone || '');
     $('f-msg').value = d.message || ''; $('f-dress').value = d.dress_code || ''; $('f-rsvp').checked = d.rsvp_enabled !== false; $('f-email').value = email || '';
@@ -652,7 +680,7 @@
       d.event_time = d.event_time || FICT.event_time; d.contact_name = FICT.contact_name; d.contact_phone = FICT.contact_phone; d.dress_code = FICT.dress_code; d.programme = FICT.programme; d.rsvp_enabled = true;
     }
     if(pv === 'ess'){ d.rsvp_enabled = false; }
-    return { id:'apercu', slug:'apercu', is_demo:true, theme:theme, card_text: (theme === 'galerie') ? Object.assign(d.message ? { message2:d.message } : {}, cardPhotoUrl() ? { photo:cardPhotoUrl() } : {}) : {}, media: (theme === 'galerie') ? mediaList() : [],
+    return { id:'apercu', slug:'apercu', is_demo:true, theme:theme, card_text: Object.assign({}, d.card_text || {}, (theme === 'galerie') ? Object.assign(d.message ? { message2:d.message } : {}, cardPhotoUrl() ? { photo:cardPhotoUrl() } : {}) : {}), media: (theme === 'galerie') ? mediaList() : [],
       title:d.title, host_names:d.host_names || null, event_date:d.event_date, event_time:d.event_time || null, venue_name:d.venue_name || null, address:d.address || null, maps_url:d.maps_url || null,
       contact_name:d.contact_name || null, contact_phone:d.contact_phone || null, message:d.message || null, dress_code:d.dress_code || null, rsvp_enabled:d.rsvp_enabled !== false, guest_photos_enabled:(pv === 'pre'),
       invitation_programme:(d.programme || []).map((x, i) => ({ position:i + 1, time:x.time || null, title:x.title, description:x.description || null })),
