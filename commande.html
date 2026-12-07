@@ -450,6 +450,7 @@
   function fpList(){ const l = ['card']; if(mode === 'full') l.push('lieu', 'contact', 'prog', 'dress', 'rsvp'); l.push('music'); if($('media-box').style.display !== 'none') l.push('media'); return l; }
   function fpRender(){
     const l = fpList(); if(!l.includes(fpCur)) fpCur = 'card'; const i = l.indexOf(fpCur), last = i === l.length - 1;
+    liveFocus = null;
     Object.keys(FPEL).forEach(k => FPEL[k].forEach(e => { if(e) e.classList.toggle('fp-hide', k !== fpCur); }));
     $('fp-name').textContent = FP[fpCur][0]; $('fp-step').textContent = 'Page ' + (i + 1) + ' / ' + l.length;
     $('fp-prev').style.display = i ? '' : 'none'; $('fp-next').style.display = last ? 'none' : '';
@@ -462,7 +463,8 @@
   $('fp-prev').addEventListener('click', () => { const l = fpList(); fpCur = l[Math.max(0, l.indexOf(fpCur) - 1)]; fpRender(); $('form').scrollIntoView({ behavior:'smooth', block:'start' }); });
   document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => setTimeout(fpRender, 0)));
   // aperçu en direct : le modèle choisi, sans intro, redessiné à chaque saisie
-  let liveT = null, liveReady = false;
+  let liveT = null, liveReady = false, liveFocus = null;   // liveFocus : page à montrer pour le champ en cours (le message s'affiche sur la page « Merci »)
+  const FOCUS_PAGE = { 'f-msg':'t-merci', 'f-host':'t-card' };
   function liveSrc(){ const f = $('lframe'); if(!theme) return; if(f.dataset.t !== theme){ f.dataset.t = theme; liveReady = false; f.src = theme + '/?edit=1&i=apercu'; } }
   function liveSoon(ms){ clearTimeout(liveT); liveT = setTimeout(liveSend, ms == null ? 220 : ms); }
   function liveSend(){
@@ -479,9 +481,10 @@
     const keep = pv; pv = 'sig'; let inv; try{ inv = buildInv(d); }finally{ pv = keep; }
     if(fpCur === 'rsvp') inv.rsvp_enabled = true;
     inv.is_demo = false;   // fidèle à l'invitation publiée : pas de lieu ni de témoins de démonstration
-    try{ $('lframe').contentWindow.postMessage({ type:'edit', inv:inv, page:FP[fpCur][1] }, location.origin); }catch(_){}
+    try{ $('lframe').contentWindow.postMessage({ type:'edit', inv:inv, page:liveFocus || FP[fpCur][1] }, location.origin); }catch(_){}
   }
   window.addEventListener('message', e => { if(e.origin === location.origin && e.data && e.data.type === 'edit-ready' && e.source === $('lframe').contentWindow){ liveReady = true; liveSoon(0); } });
+  $('form').addEventListener('focusin', e => { const k = FOCUS_PAGE[e.target.id] || null; if(k !== liveFocus){ liveFocus = k; liveSoon(0); } });
   $('form').addEventListener('input', () => liveSoon()); $('form').addEventListener('change', () => liveSoon());
   $('form').addEventListener('click', e => { if(e.target.closest('button')) liveSoon(); });
   new MutationObserver(() => { if($('p2').classList.contains('on')){ liveSrc(); fpRender(); } }).observe($('p2'), { attributes:true, attributeFilter:['class'] });
