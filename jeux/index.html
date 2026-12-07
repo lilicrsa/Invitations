@@ -1019,7 +1019,7 @@ function buildPhotos(inv){
       }
     }
     out.venue2 = v2 || '';
-    out.date = String(out.date).replace(/\n/g,' '); out.date = out.date.replace(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/i,m=>m.slice(0,3)+'.').replace(/\b(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b/i,m=>m.length>4?(m.slice(0,m.startsWith('juil')?4:3)+'.'):m); out.kick = t.kicker != null ? t.kicker : 'Soirée'; out.title = t.title != null ? t.title : 'Jeux de Société'; out.subtitle = t.subtitle != null ? t.subtitle : 'entre filles';
+    out.date = String(out.date).replace(/\n/g,' '); out.date = out.date.replace(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/i,m=>m.slice(0,3)+'.').replace(/\b(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b/i,m=>m.length>4?(m.slice(0,m.startsWith('juil')?4:3)+'.'):m); out.kick = t.kicker != null ? t.kicker : 'Soirée'; out.title = t.title != null ? t.title : ((inv.title && !/^soir[ée]e jeux entre filles$/i.test(String(inv.title).trim())) ? String(inv.title).trim() : 'Jeux de Société'); out.subtitle = t.subtitle != null ? t.subtitle : 'entre filles';
     return out;
   }
   
