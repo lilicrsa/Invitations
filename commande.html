@@ -87,15 +87,16 @@
   .ct-row{ display:grid; grid-template-columns:1fr 1fr auto; gap:8px; margin-bottom:8px; align-items:start; }
   @media (max-width:560px){ .ct-row{ grid-template-columns:1fr auto; } .ct-row input:nth-child(2){ grid-column:1 / 2; grid-row:2; } }
   .tsel{ display:flex; gap:8px; align-items:center; } .tsel select{ flex:1; width:100%; font:inherit; font-size:1.05rem; padding:.75rem .85rem; border-radius:12px; border:1px solid rgba(231,213,168,.38); background:#0d1228; color:var(--champ); color-scheme:dark; text-align:center; } .tsel select:focus{ outline:none; border-color:var(--champ); box-shadow:0 0 0 3px rgba(231,213,168,.18); } .tsel span{ color:var(--champ); font-size:1.2rem; }
-  .p2grid{ display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:22px; align-items:start; }
+  .p2grid{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:22px; align-items:start; }
   .livebox{ position:sticky; top:14px; text-align:center; }
   .livebox .phone{ width:100%; margin:0 auto; border-width:7px; border-radius:28px; }
   .livebox .hint{ margin:.5rem 0 0; font-size:.8rem; }
   @media (max-width:760px){
     .p2grid{ grid-template-columns:1fr; gap:10px; }
-    .livebox{ order:-1; top:0; z-index:20; background:var(--nuit,#0b0f20); padding:6px 0 8px; margin:0 -16px; box-shadow:0 10px 18px rgba(0,0,0,.45); }
-    .livebox .phone{ width:auto; height:43vh; aspect-ratio:390/760; }
-    #form{ scroll-margin-top:calc(43vh + 30px); }
+    .livebox{ order:-1; top:0; z-index:20; background:var(--nuit,#0b0f20); padding:4px 0 6px; margin:0 -16px; box-shadow:0 10px 18px rgba(0,0,0,.45); }
+    .livebox .phone{ width:auto; height:58vh; max-width:94vw; aspect-ratio:390/760; border-width:4px; border-radius:24px; }
+    .livebox .hint{ display:none; }
+    #form{ scroll-margin-top:calc(58vh + 16px); }
   }
   .fp-hide{ display:none !important; }
   .fphead{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:.4rem 0 .2rem; border-bottom:1px solid var(--trait); padding-bottom:.5rem; }
