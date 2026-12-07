@@ -750,6 +750,10 @@
       ['how','steps','modes','back1','back-prev','change-theme','media-box'].forEach(id => { const x = $(id); if(x) x.style.display = 'none'; });
       if(editFormula === 'ess'){ const rl = $('f-rsvp').closest('label'); rl.style.opacity = .5; $('f-rsvp').checked = false; $('f-rsvp').disabled = true; }
       $('go-preview').textContent = 'Enregistrer mes modifications';
+      // noms des mariés / prénom de l'enfant : verrouillés après publication
+      const lock = (r.theme === 'funone') ? ['f-ct-name'] : (['palais','boheme','galerie'].includes(r.theme) ? ['f-title','f-ct-monogram'] : []);
+      lock.forEach(id => { const x = $(id); if(!x) return; x.readOnly = true; x.style.opacity = .55; x.title = 'Non modifiable après la publication';
+        const n = document.createElement('p'); n.className = 'hint'; n.textContent = 'Non modifiable après la publication.'; x.insertAdjacentElement('afterend', n); });
     }catch(_){
       $('p2').innerHTML = '<div class="card"><p>Ce lien de modification n’est pas valide ou l’invitation a expiré. Écrivez-nous depuis la page <a href="contact.html">Contact</a>.</p></div>'; go(2);
     }
