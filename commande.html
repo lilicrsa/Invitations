@@ -542,6 +542,9 @@
 
   // ---- formulaire <-> données
   // titre interne (nom de l'invitation) déduit des champs de la carte quand il n'est pas affiché
+  // musique d'origine de chaque modèle, jouée dans l'aperçu si le client n'en a choisi aucune
+  const THEME_MUSIC = { palais:'palais/musique-palais-4.mp3', boheme:'boheme/musique-mariage.mp3', galerie:'galerie/musique-galerie-11s.mp3', ornoir:'ornoir/musique-ornoir.mp3',
+    funone:'funone/musique-funone.mp3', noel:'noel/musique-noel.mp3', jeux:'jeux/musique-jeux.mp3', 'gender-reveal':'https://sgatagagyfizuyrinmth.supabase.co/storage/v1/object/public/invitation-media/whimsy-joy.mp3' };
   function autoTitle(){
     const v = k => { const e = $('f-ct-' + k); return e ? e.value.trim() : ''; };
     if(theme === 'ornoir'){ const a = v('age').replace(/\s*ans?$/i, ''); return a ? 'Les ' + a + ' ans' : 'Anniversaire'; }
@@ -692,7 +695,7 @@
       title:d.title, host_names:d.host_names || null, event_date:d.event_date, event_time:d.event_time || null, venue_name:d.venue_name || null, address:d.address || null, maps_url:d.maps_url || null,
       contact_name:d.contact_name || null, contact_phone:d.contact_phone || null, message:d.message || null, dress_code:d.dress_code || null, rsvp_enabled:d.rsvp_enabled !== false, guest_photos_enabled:(pv === 'pre'),
       invitation_programme:(d.programme || []).map((x, i) => ({ position:i + 1, time:x.time || null, title:x.title, description:x.description || null })),
-      music_tracks: (musicUrl ? { url:musicUrl, title:musicTitle } : (blobUrl ? { url:blobUrl, title:'Votre musique' } : null)) };
+      music_tracks: (musicUrl ? { url:musicUrl, title:musicTitle } : (blobUrl ? { url:blobUrl, title:'Votre musique' } : (THEME_MUSIC[theme] ? { url:new URL(THEME_MUSIC[theme], location.href).href, title:'Musique du modèle' } : null))) };
   }
   function startTimer(){
     clearInterval(tick); tEnd = Date.now() + 10 * 60 * 1000;
