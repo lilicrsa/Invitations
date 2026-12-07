@@ -90,6 +90,8 @@
   .p2grid{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:22px; align-items:start; }
   .livebox{ position:sticky; top:14px; text-align:center; }
   .livebox .phone{ width:100%; margin:0 auto; border-width:7px; border-radius:28px; }
+  #lframe{ pointer-events:none; }   /* aperçu piloté par le formulaire : le doigt sur le téléphone fait défiler la page, pas l'invitation */
+  .livebox{ overscroll-behavior:none; }
   .livebox .hint{ margin:.5rem 0 0; font-size:.8rem; }
   @media (max-width:760px){
     .p2grid{ grid-template-columns:1fr; gap:10px; }
