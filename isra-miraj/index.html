@@ -214,9 +214,9 @@ textarea{min-height:72px;resize:vertical}
       </form>
       <div id="done" class="ok" hidden>
         <div class="big">✨</div>
-        <h3>Inscription enregistrée</h3>
+        <h3 id="doneTitle">Inscription enregistrée</h3>
         <p>Merci ! À bientôt le 29 décembre au Centre MQI.</p>
-        <button class="add" id="again" type="button" style="max-width:300px;margin-top:1.1rem">Inscrire d'autres enfants</button>
+        <button class="add" id="again" type="button" style="max-width:300px;margin-top:1.1rem">Ajouter des enfants</button>
       </div>
     </section>
 
@@ -337,11 +337,14 @@ textarea{min-height:72px;resize:vertical}
     rpc('isra_register',{p:{enfants:list,ville:ville,telephone:tel,institut:inst,consentement:cons,allergies:$('allergies').value.trim(),website:$('website').value}})
       .then(function(r){
         if(!r||!r.ok) throw new Error('refus');
-        form.hidden=true; $('counter').hidden=true; $('done').hidden=false; $('inscription').scrollIntoView({behavior:'smooth'});
+        try{ localStorage.setItem('isra_inscrit','1'); }catch(_){}
+        form.hidden=true; $('counter').hidden=true; $('doneTitle').textContent='Inscription enregistrée'; $('done').hidden=false; $('inscription').scrollIntoView({behavior:'smooth'});
       })
       .catch(function(){ fail('L\'envoi n\'a pas fonctionné. Vérifiez votre connexion et réessayez, ou appelez le 06 62 85 04 74.'); })
       .then(function(){ sending=false; b.textContent='Envoyer l\'inscription'; b.disabled=false; });
   });
+  var deja=false; try{ deja=localStorage.getItem('isra_inscrit')==='1'; }catch(_){}
+  if(deja){ form.hidden=true; $('doneTitle').textContent='Vous avez déjà soumis une inscription'; $('done').hidden=false; }
   $('again').addEventListener('click',function(){
     kids.innerHTML=''; addKid(); form.reset(); $('done').hidden=true; form.hidden=false; err.textContent=''; loadCount();
   });
