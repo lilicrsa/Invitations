@@ -16,6 +16,7 @@
 @font-face{font-family:'Cormorant';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Cormorant';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Cormorant';font-weight:600;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-italic.woff2) format('woff2')}
+@font-face{font-family:'Amiri';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/amiri-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Jost';font-weight:400;font-display:swap;src:url(fonts/jost-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Jost';font-weight:500;font-display:swap;src:url(fonts/jost-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Jost';font-weight:600;font-display:swap;src:url(fonts/jost-latin-600-normal.woff2) format('woff2')}
@@ -88,6 +89,8 @@ body.lock{overflow:hidden;height:100dvh}
 .panel.in{opacity:1;transform:none}
 .panel .crown{position:absolute;top:1.1rem;left:50%;transform:translateX(-50%);width:44px;height:44px;filter:drop-shadow(0 0 10px rgba(241,210,124,.8))}
 .panel h2{position:absolute;top:3.35rem;left:0;right:0;text-align:center;font-size:1.9rem;color:var(--or2);text-shadow:0 0 18px rgba(241,210,124,.35);line-height:1}
+.panel h2.ar{font-family:'Amiri',serif;font-size:2.4rem;font-weight:700;line-height:1.2;top:3.1rem}
+#inscription.fait{padding-top:6.9rem}
 .panel .orn{display:flex;align-items:center;gap:.6rem;justify-content:center;margin:0 auto .9rem;color:var(--or)}
 .panel .orn::before,.panel .orn::after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--or))}
 .panel .orn::after{transform:scaleX(-1)}
@@ -179,7 +182,7 @@ textarea{min-height:72px;resize:vertical}
   <div class="wrap">
     <section class="panel" id="inscription">
       <svg class="crown" viewBox="0 0 48 48" aria-hidden="true"><path d="M30 5a19 19 0 1 0 13 31A15 15 0 0 1 30 5z" fill="#f1d27c"/><path d="m37 9 1.6 3.4L42 14l-3.4 1.6L37 19l-1.6-3.4L32 14l3.4-1.6z" fill="#fff6d6"/></svg>
-      <h2>Inscrire mon enfant</h2>
+      <h2 id="panelTitle">Inscrire mon enfant</h2>
       <div class="counter" id="counter" hidden></div>
       <form id="form" novalidate>
         <div id="kids"></div>
@@ -315,7 +318,10 @@ textarea{min-height:72px;resize:vertical}
   $('addKid').addEventListener('click',addKid);
   addKid();
 
+  function memo(){ try{ localStorage.setItem('isra_inscrit','1'); }catch(_){} try{ document.cookie='isra_inscrit=1; max-age=31536000; path=/; SameSite=Lax'; }catch(_){} try{ sessionStorage.setItem('isra_inscrit','1'); }catch(_){} }
+  function souvient(){ var r=false; try{ r=localStorage.getItem('isra_inscrit')==='1'; }catch(_){} if(!r){ try{ r=/(?:^|; )isra_inscrit=1/.test(document.cookie); }catch(_){} } if(!r){ try{ r=sessionStorage.getItem('isra_inscrit')==='1'; }catch(_){} } return r; }
   var form=$('form'),err=$('err'),sending=false;
+  function titre(fait){ var h=$('panelTitle'); $('inscription').classList.toggle('fait',!!fait); if(fait){ h.textContent='بارك الله فيك'; h.className='ar'; h.setAttribute('lang','ar'); h.setAttribute('dir','rtl'); h.setAttribute('aria-label','Barakallahou fik'); } else { h.textContent='Inscrire mon enfant'; h.className=''; h.removeAttribute('lang'); h.removeAttribute('dir'); h.removeAttribute('aria-label'); } }
   function fail(m){ err.textContent=m; err.scrollIntoView({block:'center',behavior:'smooth'}); }
   form.addEventListener('submit',function(e){
     e.preventDefault(); if(sending) return; err.textContent='';
@@ -337,16 +343,16 @@ textarea{min-height:72px;resize:vertical}
     rpc('isra_register',{p:{enfants:list,ville:ville,telephone:tel,institut:inst,consentement:cons,allergies:$('allergies').value.trim(),website:$('website').value}})
       .then(function(r){
         if(!r||!r.ok) throw new Error('refus');
-        try{ localStorage.setItem('isra_inscrit','1'); }catch(_){}
-        form.hidden=true; $('counter').hidden=true; $('doneTitle').textContent='Inscription enregistrée'; $('done').hidden=false; $('inscription').scrollIntoView({behavior:'smooth'});
+        memo();
+        form.hidden=true; titre(true); $('counter').hidden=true; $('doneTitle').textContent='Inscription enregistrée'; $('done').hidden=false; $('inscription').scrollIntoView({behavior:'smooth'});
       })
       .catch(function(){ fail('L\'envoi n\'a pas fonctionné. Vérifiez votre connexion et réessayez, ou appelez le 06 62 85 04 74.'); })
       .then(function(){ sending=false; b.textContent='Envoyer l\'inscription'; b.disabled=false; });
   });
-  var deja=false; try{ deja=localStorage.getItem('isra_inscrit')==='1'; }catch(_){}
-  if(deja){ form.hidden=true; $('doneTitle').textContent='Vous avez déjà soumis une inscription'; $('done').hidden=false; }
+  var deja=souvient();
+  if(deja){ form.hidden=true; titre(true); $('doneTitle').textContent='Vous avez déjà soumis une inscription'; $('done').hidden=false; }
   $('again').addEventListener('click',function(){
-    kids.innerHTML=''; addKid(); form.reset(); $('done').hidden=true; form.hidden=false; err.textContent=''; loadCount();
+    kids.innerHTML=''; addKid(); form.reset(); $('done').hidden=true; form.hidden=false; titre(false); err.textContent=''; loadCount();
   });
 })();
 </script>
