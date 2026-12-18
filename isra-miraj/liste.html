@@ -47,7 +47,7 @@ tr.petit td{color:#8a97a8}
     </div>
     <div class="bar"><button id="csv" type="button">Télécharger (Excel / CSV)</button><button class="alt" id="refresh" type="button">Actualiser</button><span id="maj" style="color:#5d6c80;font-size:.85rem"></span></div>
     <div class="tablewrap"><table><thead><tr>
-      <th>Reçu le</th><th>Nom</th><th>Prénom</th><th>Âge</th><th>Ville</th><th>Téléphone</th><th>Institut Alif</th><th>Allergie</th><th>Vidéos récap</th>
+      <th>Nom</th><th>Prénom</th><th>Âge</th><th>Ville</th><th>Téléphone</th><th>Institut Alif</th><th>Allergie</th><th>Autorise les vidéos</th><th>Reçu le</th>
     </tr></thead><tbody id="rows"></tbody></table></div>
   </div>
 </div>
@@ -76,7 +76,7 @@ tr.petit td{color:#8a97a8}
     });
     $('s-enf').textContent=comptes; $('s-petits').textContent=petits; $('s-fam').textContent=lignes.length; $('s-alif').textContent=alif; $('s-allergies').textContent=alg;
     $('rows').innerHTML=flat.map(function(r){
-      return '<tr'+(r.petit?' class="petit"':'')+'><td>'+esc(r.date)+'</td><td>'+esc(r.nom)+'</td><td>'+esc(r.prenom)+'</td><td>'+r.age+(r.petit?'<span class="tag">hors places</span>':'')+'</td><td>'+esc(r.ville)+'</td><td>'+esc(r.tel)+'</td><td>'+r.institut+'</td><td>'+esc(r.allergies)+'</td><td>'+r.consent+'</td></tr>';
+      return '<tr'+(r.petit?' class="petit"':'')+'><td>'+esc(r.nom)+'</td><td>'+esc(r.prenom)+'</td><td>'+r.age+(r.petit?'<span class="tag">hors places</span>':'')+'</td><td>'+esc(r.ville)+'</td><td>'+esc(r.tel)+'</td><td>'+r.institut+'</td><td>'+esc(r.allergies)+'</td><td>'+r.consent+'</td><td>'+esc(r.date)+'</td></tr>';
     }).join('')||'<tr><td colspan="9" style="text-align:center;color:#5d6c80">Aucune inscription pour le moment.</td></tr>';
     $('maj').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   }
@@ -84,9 +84,9 @@ tr.petit td{color:#8a97a8}
   $('code').addEventListener('keydown',function(e){ if(e.key==='Enter') $('ok').click(); });
   $('refresh').addEventListener('click',load);
   $('csv').addEventListener('click',function(){
-    var head=['Reçu le','Nom','Prénom','Âge','Compté dans les places','Ville','Téléphone','Institut Alif','Allergie','Vidéos récap'];
+    var head=['Nom','Prénom','Âge','Compté dans les places','Ville','Téléphone','Institut Alif','Allergie','Autorise les vidéos','Reçu le'];
     function q(v){ v=String(v==null?'':v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }
-    var lines=[head.map(q).join(';')].concat(flat.map(function(r){ return [r.date,r.nom,r.prenom,r.age,r.petit?'Non':'Oui',r.ville,r.tel,r.institut,r.allergies,r.consent].map(q).join(';'); }));
+    var lines=[head.map(q).join(';')].concat(flat.map(function(r){ return [r.nom,r.prenom,r.age,r.petit?'Non':'Oui',r.ville,r.tel,r.institut,r.allergies,r.consent,r.date].map(q).join(';'); }));
     var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='inscriptions-isra-miraj.csv'; document.body.appendChild(a); a.click(); a.remove();
   });
