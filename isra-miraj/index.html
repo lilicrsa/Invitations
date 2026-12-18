@@ -136,6 +136,15 @@ textarea{min-height:72px;resize:vertical}
 .ok{text-align:center;padding:.4rem 0}
 .ok .big{font-size:2.6rem;filter:drop-shadow(0 0 12px rgba(241,210,124,.8))}
 .ok h3{font-size:1.8rem;color:var(--or2);margin:.3rem 0}
+.acwrap{position:relative}
+#sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;list-style:none;background:#fffaf0;border:1.5px solid var(--or2);border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.45);max-height:260px;overflow:auto}
+#sugg li{padding:.7rem .9rem;color:var(--encre);cursor:pointer;border-bottom:1px solid rgba(16,36,63,.08);font-size:1rem}
+#sugg li:last-child{border-bottom:0}
+#sugg li b{font-weight:600}
+#sugg li span{color:#6b7a8f;margin-left:.35rem}
+#sugg li:hover,#sugg li.act{background:#f3e4b8}
+#sugg li.none{color:#6b7a8f;cursor:default;font-size:.9rem}
+#sugg li.none:hover{background:none}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .foot{text-align:center;color:rgba(207,224,243,.75);font-size:.78rem;margin-top:1.8rem;line-height:1.6}
 .foot .ev{color:var(--or2);font-weight:500;letter-spacing:.04em}
@@ -189,8 +198,12 @@ textarea{min-height:72px;resize:vertical}
         <button type="button" class="add" id="addKid">+ Ajouter un autre enfant</button>
         <div class="hint">Indiquez bien l'âge de chaque enfant.</div>
 
-        <label for="ville">Ville (code postal)</label>
-        <input type="text" id="ville" maxlength="100" autocomplete="postal-code" placeholder="Ex. La Courneuve 93120" required>
+        <label for="ville">Ville ou code postal</label>
+        <div class="acwrap">
+          <input type="text" id="ville" maxlength="100" autocomplete="off" autocapitalize="words" placeholder="Ex. La Courneuve ou 93120" role="combobox" aria-expanded="false" aria-controls="sugg" required>
+          <ul id="sugg" role="listbox" hidden></ul>
+        </div>
+        <div class="hint" id="villeHint">Tapez le nom de votre ville ou les 5 chiffres du code postal, puis choisissez dans la liste.</div>
 
         <label for="tel">Numéro de téléphone</label>
         <input type="tel" id="tel" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="06 00 00 00 00" required>
@@ -321,6 +334,47 @@ textarea{min-height:72px;resize:vertical}
   function memo(){ try{ localStorage.setItem('isra_inscrit','1'); }catch(_){} try{ document.cookie='isra_inscrit=1; max-age=31536000; path=/; SameSite=Lax'; }catch(_){} try{ sessionStorage.setItem('isra_inscrit','1'); }catch(_){} }
   function souvient(){ var r=false; try{ r=localStorage.getItem('isra_inscrit')==='1'; }catch(_){} if(!r){ try{ r=/(?:^|; )isra_inscrit=1/.test(document.cookie); }catch(_){} } if(!r){ try{ r=sessionStorage.getItem('isra_inscrit')==='1'; }catch(_){} } return r; }
   var form=$('form'),err=$('err'),sending=false;
+  /* ---------- ville : proposition officielle (nom + code postal) ---------- */
+  var villeIn=$('ville'),sugg=$('sugg'),villeOK='',villeTimer=0,villeAbort=null,apiHS=false,actIdx=-1;
+  function closeSugg(){ sugg.hidden=true; sugg.innerHTML=''; villeIn.setAttribute('aria-expanded','false'); actIdx=-1; }
+  function pick(label){ villeIn.value=label; villeOK=label; closeSugg(); err.textContent=''; }
+  function showSugg(items,vide){
+    sugg.innerHTML=''; actIdx=-1;
+    if(!items.length){ var n=document.createElement('li'); n.className='none'; n.textContent=vide||'Aucune ville trouvée. Vérifiez l\'orthographe ou tapez le code postal.'; sugg.appendChild(n); }
+    items.forEach(function(it){
+      var li=document.createElement('li'); li.setAttribute('role','option');
+      var b=document.createElement('b'); b.textContent=it.nom; var sp=document.createElement('span'); sp.textContent='('+it.cp+')';
+      li.appendChild(b); li.appendChild(sp);
+      li.addEventListener('mousedown',function(e){ e.preventDefault(); pick(it.nom+' ('+it.cp+')'); });
+      li.addEventListener('touchend',function(e){ e.preventDefault(); pick(it.nom+' ('+it.cp+')'); });
+      sugg.appendChild(li);
+    });
+    sugg.hidden=false; villeIn.setAttribute('aria-expanded','true');
+  }
+  function chercher(q){
+    var url,digits=q.replace(/\s/g,'');
+    if(/^\d+$/.test(digits)){ if(digits.length<5){ closeSugg(); return; } url='https://geo.api.gouv.fr/communes?codePostal='+digits.slice(0,5)+'&fields=nom,codesPostaux&limit=12'; }
+    else { if(q.length<2){ closeSugg(); return; } url='https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(q)+'&fields=nom,codesPostaux&boost=population&limit=8'; }
+    if(villeAbort) villeAbort.abort();
+    villeAbort=('AbortController' in window)?new AbortController():null;
+    fetch(url,villeAbort?{signal:villeAbort.signal}:{}).then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); }).then(function(list){
+      apiHS=false; var items=[];
+      list.forEach(function(c){ (c.codesPostaux||[]).forEach(function(cp){ if(!/^\d+$/.test(digits)||cp===digits.slice(0,5)) items.push({nom:c.nom,cp:cp}); }); });
+      showSugg(items.slice(0,10));
+    }).catch(function(e){ if(e&&e.name==='AbortError') return; apiHS=true; closeSugg(); });
+  }
+  villeIn.addEventListener('input',function(){
+    villeOK=''; clearTimeout(villeTimer); var q=villeIn.value.trim();
+    villeTimer=setTimeout(function(){ chercher(q); },250);
+  });
+  villeIn.addEventListener('keydown',function(e){
+    var lis=sugg.querySelectorAll('li[role=option]'); if(sugg.hidden||!lis.length) return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); actIdx=(actIdx+(e.key==='ArrowDown'?1:-1)+lis.length)%lis.length; lis.forEach(function(l,i){ l.classList.toggle('act',i===actIdx); }); }
+    else if(e.key==='Enter'&&actIdx>=0){ e.preventDefault(); lis[actIdx].dispatchEvent(new Event('mousedown')); }
+    else if(e.key==='Escape'){ closeSugg(); }
+  });
+  villeIn.addEventListener('blur',function(){ setTimeout(closeSugg,200); });
+
   function titre(fait){ var h=$('panelTitle'); $('inscription').classList.toggle('fait',!!fait); if(fait){ h.textContent='بارك الله فيك'; h.className='ar'; h.setAttribute('lang','ar'); h.setAttribute('dir','rtl'); h.setAttribute('aria-label','Barakallahou fik'); } else { h.textContent='Inscrire mon enfant'; h.className=''; h.removeAttribute('lang'); h.removeAttribute('dir'); h.removeAttribute('aria-label'); } }
   function fail(m){ err.textContent=m; err.scrollIntoView({block:'center',behavior:'smooth'}); }
   form.addEventListener('submit',function(e){
@@ -335,7 +389,8 @@ textarea{min-height:72px;resize:vertical}
     }
     var ville=$('ville').value.trim(), tel=$('tel').value.trim();
     var inst=form.elements.institut.value, cons=form.elements.consent.value;
-    if(ville.length<2) return fail('Merci d\'indiquer votre ville et code postal.');
+    if(ville.length<2) return fail('Merci d\'indiquer votre ville.');
+    if(!villeOK && !apiHS) return fail('Merci de choisir votre ville dans la liste proposée (tapez le nom ou le code postal).');
     if(tel.replace(/\D/g,'').length<8) return fail('Merci d\'indiquer un numéro de téléphone valide.');
     if(!inst) return fail('Merci de répondre à la question sur l\'institut Alif.');
     if(!cons) return fail('Merci de répondre à la question sur les vidéos récapitulatives.');
@@ -352,7 +407,7 @@ textarea{min-height:72px;resize:vertical}
   var deja=souvient();
   if(deja){ form.hidden=true; titre(true); $('doneTitle').textContent='Vous avez déjà soumis une inscription'; $('done').hidden=false; }
   $('again').addEventListener('click',function(){
-    kids.innerHTML=''; addKid(); form.reset(); $('done').hidden=true; form.hidden=false; titre(false); err.textContent=''; loadCount();
+    kids.innerHTML=''; addKid(); form.reset(); villeOK=''; $('done').hidden=true; form.hidden=false; titre(false); err.textContent=''; loadCount();
   });
 })();
 </script>
