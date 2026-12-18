@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Inscrits – Isra Wal Mi'raj</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;margin:0;background:#eef3f8;color:#10243f}
+.wrap{max-width:1100px;margin:0 auto;padding:1.2rem 1rem 3rem}
+h1{font-family:Georgia,serif;color:#06264d;margin:.2rem 0 1rem;font-size:1.6rem}
+.box{background:#fff;border-radius:14px;padding:1.2rem;box-shadow:0 4px 18px rgba(6,38,77,.12)}
+input{font:inherit;padding:.7rem .8rem;border:1.5px solid #c9d3df;border-radius:10px;width:min(100%,300px)}
+button{font:inherit;font-weight:600;padding:.7rem 1.3rem;border-radius:10px;border:0;background:#06264d;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#06264d;border:1.5px solid #06264d}
+.msg{color:#a3302b;margin-top:.6rem;min-height:1.2em}
+.stats{display:flex;gap:.8rem;flex-wrap:wrap;margin:1rem 0}
+.stat{flex:1;min-width:150px;background:#fff;border-radius:12px;padding:.8rem 1rem;box-shadow:0 4px 18px rgba(6,38,77,.1)}
+.stat b{display:block;font-size:1.8rem;font-family:Georgia,serif;color:#0d3a6e}
+.stat span{font-size:.82rem;color:#5d6c80}
+.tablewrap{overflow-x:auto;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(6,38,77,.1)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:.55rem .7rem;text-align:left;border-bottom:1px solid #e3e9f0;vertical-align:top}
+th{background:#06264d;color:#fff;position:sticky;top:0;white-space:nowrap}
+tr.petit td{color:#8a97a8}
+.tag{display:inline-block;font-size:.72rem;background:#e8c46a;border-radius:6px;padding:0 .35rem;margin-left:.3rem;color:#4a3500}
+.bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.2rem 0 1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Isra Wal Mi'raj – Inscriptions</h1>
+  <div class="box" id="login">
+    <label for="code">Code d'accès</label><br>
+    <input type="password" id="code" autocomplete="off" style="margin:.4rem 0">
+    <button id="ok" type="button">Voir les inscrits</button>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div id="main" hidden>
+    <div class="stats">
+      <div class="stat"><b id="s-enf">0</b><span>enfants inscrits (4 ans ou moins non comptés)</span></div>
+      <div class="stat"><b id="s-petits">0</b><span>enfants de 4 ans ou moins (hors places)</span></div>
+      <div class="stat"><b id="s-fam">0</b><span>inscriptions (familles)</span></div>
+      <div class="stat"><b id="s-alif">0</b><span>enfants de l'institut Alif</span></div>
+      <div class="stat"><b id="s-allergies">0</b><span>inscriptions avec allergie</span></div>
+    </div>
+    <div class="bar"><button id="csv" type="button">Télécharger (Excel / CSV)</button><button class="alt" id="refresh" type="button">Actualiser</button><span id="maj" style="color:#5d6c80;font-size:.85rem"></span></div>
+    <div class="tablewrap"><table><thead><tr>
+      <th>Reçu le</th><th>Nom</th><th>Prénom</th><th>Âge</th><th>Ville</th><th>Téléphone</th><th>Institut Alif</th><th>Allergie</th><th>Vidéos récap</th>
+    </tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</div>
+<script>
+(function(){
+  var URL_='https://sgatagagyfizuyrinmth.supabase.co', KEY='sb_publishable_YdlXEbQn9ZqILsjT6pyAug_ijgzm5fQ';
+  var $=function(i){return document.getElementById(i);}, code='', flat=[];
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function load(){
+    $('msg').textContent='';
+    return fetch(URL_+'/rest/v1/rpc/isra_list',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({code:code})})
+      .then(function(r){return r.json();}).then(function(d){
+        if(!d||!d.ok){ $('msg').textContent='Code incorrect.'; $('main').hidden=true; $('login').hidden=false; return; }
+        $('login').hidden=true; $('main').hidden=false; render(d.lignes);
+      }).catch(function(){ $('msg').textContent='Connexion impossible, réessayez.'; });
+  }
+  function render(lignes){
+    flat=[]; var comptes=0,petits=0,alif=0,alg=0;
+    lignes.forEach(function(l){
+      var d=new Date(l.created_at), dt=d.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      if(l.allergies) alg++;
+      (l.enfants||[]).forEach(function(k){
+        var petit=k.age<=4; if(petit) petits++; else comptes++; if(l.institut) alif++;
+        flat.push({date:dt,nom:k.nom,prenom:k.prenom,age:k.age,petit:petit,ville:l.ville,tel:l.telephone,institut:l.institut?'Oui':'Non',allergies:l.allergies||'',consent:l.consentement?'Oui':'Non'});
+      });
+    });
+    $('s-enf').textContent=comptes; $('s-petits').textContent=petits; $('s-fam').textContent=lignes.length; $('s-alif').textContent=alif; $('s-allergies').textContent=alg;
+    $('rows').innerHTML=flat.map(function(r){
+      return '<tr'+(r.petit?' class="petit"':'')+'><td>'+esc(r.date)+'</td><td>'+esc(r.nom)+'</td><td>'+esc(r.prenom)+'</td><td>'+r.age+(r.petit?'<span class="tag">hors places</span>':'')+'</td><td>'+esc(r.ville)+'</td><td>'+esc(r.tel)+'</td><td>'+r.institut+'</td><td>'+esc(r.allergies)+'</td><td>'+r.consent+'</td></tr>';
+    }).join('')||'<tr><td colspan="9" style="text-align:center;color:#5d6c80">Aucune inscription pour le moment.</td></tr>';
+    $('maj').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  }
+  $('ok').addEventListener('click',function(){ code=$('code').value.trim(); if(code) load(); });
+  $('code').addEventListener('keydown',function(e){ if(e.key==='Enter') $('ok').click(); });
+  $('refresh').addEventListener('click',load);
+  $('csv').addEventListener('click',function(){
+    var head=['Reçu le','Nom','Prénom','Âge','Compté dans les places','Ville','Téléphone','Institut Alif','Allergie','Vidéos récap'];
+    function q(v){ v=String(v==null?'':v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }
+    var lines=[head.map(q).join(';')].concat(flat.map(function(r){ return [r.date,r.nom,r.prenom,r.age,r.petit?'Non':'Oui',r.ville,r.tel,r.institut,r.allergies,r.consent].map(q).join(';'); }));
+    var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='inscriptions-isra-miraj.csv'; document.body.appendChild(a); a.click(); a.remove();
+  });
+})();
+</script>
+</body>
+</html>
