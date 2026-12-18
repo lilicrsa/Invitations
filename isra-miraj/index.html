@@ -337,13 +337,13 @@ textarea{min-height:72px;resize:vertical}
     rpc('isra_register',{p:{enfants:list,ville:ville,telephone:tel,institut:inst,consentement:cons,allergies:$('allergies').value.trim(),website:$('website').value}})
       .then(function(r){
         if(!r||!r.ok) throw new Error('refus');
-        form.hidden=true; $('done').hidden=false; $('inscription').scrollIntoView({behavior:'smooth'}); loadCount();
+        form.hidden=true; $('counter').hidden=true; $('done').hidden=false; $('inscription').scrollIntoView({behavior:'smooth'});
       })
       .catch(function(){ fail('L\'envoi n\'a pas fonctionné. Vérifiez votre connexion et réessayez, ou appelez le 06 62 85 04 74.'); })
       .then(function(){ sending=false; b.textContent='Envoyer l\'inscription'; b.disabled=false; });
   });
   $('again').addEventListener('click',function(){
-    kids.innerHTML=''; addKid(); form.reset(); $('done').hidden=true; form.hidden=false; err.textContent='';
+    kids.innerHTML=''; addKid(); form.reset(); $('done').hidden=true; form.hidden=false; err.textContent=''; loadCount();
   });
 })();
 </script>
