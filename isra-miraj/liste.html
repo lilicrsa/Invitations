@@ -6,34 +6,66 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Inscrits – Isra Wal Mi'raj</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;margin:0;background:#eef3f8;color:#10243f}
-.wrap{max-width:1100px;margin:0 auto;padding:1.2rem 1rem 3rem}
-h1{font-family:Georgia,serif;color:#06264d;margin:.2rem 0 1rem;font-size:1.6rem}
-.box{background:#fff;border-radius:14px;padding:1.2rem;box-shadow:0 4px 18px rgba(6,38,77,.12)}
-input{font:inherit;padding:.7rem .8rem;border:1.5px solid #c9d3df;border-radius:10px;width:min(100%,300px)}
-button{font:inherit;font-weight:600;padding:.7rem 1.3rem;border-radius:10px;border:0;background:#06264d;color:#fff;cursor:pointer}
-button.alt{background:#fff;color:#06264d;border:1.5px solid #06264d}
-.msg{color:#a3302b;margin-top:.6rem;min-height:1.2em}
-.stats{display:flex;gap:.8rem;flex-wrap:wrap;margin:1rem 0}
-.stat{flex:1;min-width:150px;background:#fff;border-radius:12px;padding:.8rem 1rem;box-shadow:0 4px 18px rgba(6,38,77,.1)}
-.stat b{display:block;font-size:1.8rem;font-family:Georgia,serif;color:#0d3a6e}
-.stat span{font-size:.82rem;color:#5d6c80}
-.tablewrap{overflow-x:auto;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(6,38,77,.1)}
-table{border-collapse:collapse;width:100%;font-size:.92rem}
-th,td{padding:.55rem .7rem;text-align:left;border-bottom:1px solid #e3e9f0;vertical-align:top}
-th{background:#06264d;color:#fff;position:sticky;top:0;white-space:nowrap}
-tr.petit td{color:#8a97a8}
-.tag{display:inline-block;font-size:.72rem;background:#e8c46a;border-radius:6px;padding:0 .35rem;margin-left:.3rem;color:#4a3500}
+@font-face{font-family:'Cormorant';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant';font-weight:600;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-italic.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-weight:400;font-display:swap;src:url(fonts/jost-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-weight:500;font-display:swap;src:url(fonts/jost-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-weight:600;font-display:swap;src:url(fonts/jost-latin-600-normal.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--or:#d4a43a;--or2:#f1d27c;--creme:#fbf3df;--nuit:#041a38;--serif:'Cormorant',Georgia,serif;--sans:'Jost',system-ui,sans-serif}
+body{font-family:var(--sans);color:var(--creme);min-height:100vh;background:radial-gradient(120% 60% at 50% 108%,rgba(40,110,190,.55),transparent 62%),radial-gradient(90% 50% at 15% 0%,rgba(30,80,150,.45),transparent 70%),linear-gradient(180deg,#020f24 0,#041a38 45%,#0a2d5c 100%) fixed;-webkit-font-smoothing:antialiased}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+#sky i{position:absolute;border-radius:50%;background:#fff;opacity:.2;animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:.95;transform:scale(1.5)}}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:1.4rem 1rem 3rem}
+.head{text-align:center;margin-bottom:1.2rem}
+.head svg{width:40px;height:40px;filter:drop-shadow(0 0 10px rgba(241,210,124,.8))}
+h1{font-family:var(--serif);font-weight:700;font-size:2.3rem;color:var(--or2);text-shadow:0 0 18px rgba(241,210,124,.35);line-height:1.1}
+.sub{font-family:var(--serif);font-style:italic;font-weight:600;font-size:1.2rem;color:#cfe0f3}
+.box{max-width:420px;margin:1rem auto;background:linear-gradient(180deg,rgba(10,45,92,.88),rgba(4,26,56,.92));border:1.5px solid rgba(241,210,124,.8);border-radius:24px;padding:1.4rem;text-align:center;box-shadow:inset 0 0 0 5px rgba(4,26,56,.95),inset 0 0 0 6px rgba(241,210,124,.35),0 16px 40px rgba(0,0,0,.45)}
+label{display:block;color:var(--or2);font-weight:500;margin-bottom:.5rem}
+input{font:inherit;padding:.75rem .9rem;border:1.5px solid rgba(241,210,124,.5);border-radius:12px;width:100%;background:rgba(255,250,236,.96);color:#10243f}
+input:focus{outline:0;border-color:var(--or2);box-shadow:0 0 0 3px rgba(241,210,124,.3)}
+button{font-family:var(--serif);font-weight:700;font-size:1.15rem;padding:.7rem 1.5rem;border-radius:999px;border:0;background:linear-gradient(#f7e3a0,#d9ad45);color:var(--nuit);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+button.alt{background:transparent;color:var(--or2);border:1.5px solid var(--or);box-shadow:none}
+#ok{margin-top:1rem;width:100%}
+.msg{color:#ff9b8f;margin-top:.7rem;min-height:1.2em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin:1rem 0}
+.stat{text-align:center;border:1.5px solid rgba(241,210,124,.7);border-radius:18px;padding:.8rem .6rem;background:radial-gradient(circle at 50% 0,rgba(241,210,124,.18),rgba(10,45,92,.85));box-shadow:inset 0 0 0 4px rgba(4,26,56,.9),0 0 20px rgba(241,210,124,.1)}
+.stat b{display:block;font-family:var(--sans);font-weight:600;font-size:2.1rem;line-height:1.1;color:var(--or2)}
+.stat span{display:block;font-size:.8rem;color:#cfe0f3;margin-top:.3rem;line-height:1.3}
 .bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.2rem 0 1rem}
+.bar #maj{color:#9fb6d0;font-size:.85rem}
+.tablewrap{border:1.5px solid rgba(241,210,124,.7);border-radius:20px;overflow:hidden;background:rgba(4,26,56,.8);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{padding:.7rem .8rem;text-align:left;border-bottom:1px solid rgba(241,210,124,.18);vertical-align:top}
+th{background:rgba(241,210,124,.14);color:var(--or2);white-space:nowrap;font-weight:600;letter-spacing:.03em}
+tbody tr:hover{background:rgba(255,255,255,.04)}
+tr.petit td{color:#9fb6d0}
+.tag{display:inline-block;font-size:.7rem;background:var(--or);border-radius:6px;padding:0 .4rem;margin-left:.35rem;color:var(--nuit);font-weight:600}
+.vide{text-align:center;color:#9fb6d0;padding:1.4rem}
+@media (max-width:700px){
+  h1{font-size:1.9rem}
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tbody tr{margin:.7rem;padding:.7rem .9rem;border:1px solid rgba(241,210,124,.55);border-radius:16px;background:rgba(10,45,92,.55)}
+  td{border:0;padding:.22rem 0;display:flex;justify-content:space-between;gap:1rem}
+  td::before{content:attr(data-l);color:var(--or2);font-size:.8rem;letter-spacing:.04em;flex:0 0 7.5rem}
+  td:first-child{font-family:var(--serif);font-weight:700;font-size:1.35rem}
+  td:first-child::before{content:none}
+  td:nth-child(2){font-family:var(--serif);font-weight:700;font-size:1.35rem;margin-top:-.4rem}
+  td:nth-child(2)::before{content:none}
+}
 </style>
 </head>
 <body>
+<div id="sky" aria-hidden="true"></div>
 <div class="wrap">
-  <h1>Isra Wal Mi'raj – Inscriptions</h1>
+  <div class="head"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 5a19 19 0 1 0 13 31A15 15 0 0 1 30 5z" fill="#f1d27c"/><path d="m37 9 1.6 3.4L42 14l-3.4 1.6L37 19l-1.6-3.4L32 14l3.4-1.6z" fill="#fff6d6"/></svg><h1>Isra Wal Mi'raj</h1><div class="sub">Liste des inscriptions</div></div>
   <div class="box" id="login">
-    <label for="code">Code d'accès</label><br>
-    <input type="password" id="code" autocomplete="off" style="margin:.4rem 0">
+    <label for="code">Code d'accès</label>
+    <input type="password" id="code" autocomplete="off">
     <button id="ok" type="button">Voir les inscrits</button>
     <div class="msg" id="msg"></div>
   </div>
@@ -46,13 +78,14 @@ tr.petit td{color:#8a97a8}
       <div class="stat"><b id="s-allergies">0</b><span>inscriptions avec allergie</span></div>
     </div>
     <div class="bar"><button id="csv" type="button">Télécharger (Excel / CSV)</button><button class="alt" id="refresh" type="button">Actualiser</button><span id="maj" style="color:#5d6c80;font-size:.85rem"></span></div>
-    <div class="tablewrap"><table><thead><tr>
+    <div class="tablewrap"><div class="scroll"><table><thead><tr>
       <th>Nom</th><th>Prénom</th><th>Âge</th><th>Ville</th><th>Téléphone</th><th>Institut Alif</th><th>Allergie</th><th>Autorise les vidéos</th><th>Reçu le</th>
-    </tr></thead><tbody id="rows"></tbody></table></div>
+    </tr></thead><tbody id="rows"></tbody></table></div></div>
   </div>
 </div>
 <script>
 (function(){
+  (function(){ var sky=document.getElementById('sky'); for(var i=0;i<70;i++){ var st=document.createElement('i'),z=Math.random()<.15?3:Math.random()<.5?2:1; st.style.cssText='left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;width:'+z+'px;height:'+z+'px;animation-delay:'+(Math.random()*5).toFixed(2)+'s;animation-duration:'+(3+Math.random()*4).toFixed(2)+'s'; sky.appendChild(st); } })();
   var URL_='https://sgatagagyfizuyrinmth.supabase.co', KEY='sb_publishable_YdlXEbQn9ZqILsjT6pyAug_ijgzm5fQ';
   var $=function(i){return document.getElementById(i);}, code='', flat=[];
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -76,8 +109,8 @@ tr.petit td{color:#8a97a8}
     });
     $('s-enf').textContent=comptes; $('s-petits').textContent=petits; $('s-fam').textContent=lignes.length; $('s-alif').textContent=alif; $('s-allergies').textContent=alg;
     $('rows').innerHTML=flat.map(function(r){
-      return '<tr'+(r.petit?' class="petit"':'')+'><td>'+esc(r.nom)+'</td><td>'+esc(r.prenom)+'</td><td>'+r.age+(r.petit?'<span class="tag">hors places</span>':'')+'</td><td>'+esc(r.ville)+'</td><td>'+esc(r.tel)+'</td><td>'+r.institut+'</td><td>'+esc(r.allergies)+'</td><td>'+r.consent+'</td><td>'+esc(r.date)+'</td></tr>';
-    }).join('')||'<tr><td colspan="9" style="text-align:center;color:#5d6c80">Aucune inscription pour le moment.</td></tr>';
+      return '<tr'+(r.petit?' class="petit"':'')+'><td data-l="Nom">'+esc(r.nom)+'</td><td data-l="Prénom">'+esc(r.prenom)+'</td><td data-l="Âge">'+r.age+(r.petit?'<span class="tag">hors places</span>':'')+'</td><td data-l="Ville">'+esc(r.ville)+'</td><td data-l="Téléphone">'+esc(r.tel)+'</td><td data-l="Institut Alif">'+r.institut+'</td><td data-l="Allergie">'+esc(r.allergies||'—')+'</td><td data-l="Autorise les vidéos">'+r.consent+'</td><td data-l="Reçu le">'+esc(r.date)+'</td></tr>';
+    }).join('')||'<tr><td colspan="9" class="vide">Aucune inscription pour le moment.</td></tr>';
     $('maj').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   }
   $('ok').addEventListener('click',function(){ code=$('code').value.trim(); if(code) load(); });
