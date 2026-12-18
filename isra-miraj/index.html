@@ -183,7 +183,7 @@ textarea{min-height:72px;resize:vertical}
       <form id="form" novalidate>
         <div id="kids"></div>
         <button type="button" class="add" id="addKid">+ Ajouter un autre enfant</button>
-        <div class="hint">Indiquez bien l'âge de chaque enfant. Les enfants de 4 ans ou moins peuvent aussi s'inscrire.</div>
+        <div class="hint">Indiquez bien l'âge de chaque enfant.</div>
 
         <label for="ville">Ville (code postal)</label>
         <input type="text" id="ville" maxlength="100" autocomplete="postal-code" placeholder="Ex. La Courneuve 93120" required>
@@ -285,10 +285,10 @@ textarea{min-height:72px;resize:vertical}
   function loadCount(){
     rpc('isra_count').then(function(c){
       var n=Number(c.inscrits)||0, cap=c.capacite?Number(c.capacite):0, el=$('counter');
-      var petit='<small>Les enfants de 4 ans ou moins peuvent aussi s\'inscrire.</small>';
+      var petit='';
       if(cap>0){
         var left=Math.max(0,cap-n);
-        el.innerHTML=left>0?'Il reste <b>'+left+'</b> place'+(left>1?'s':'')+petit:'<b>Complet</b><small>Toutes les places sont prises. Les enfants de 4 ans ou moins peuvent encore s\'inscrire.</small>';
+        el.innerHTML=left>0?'Il reste <b>'+left+'</b> place'+(left>1?'s':'')+petit:'<b>Complet</b><small>Toutes les places sont prises</small>';
       } else {
         el.innerHTML='<b>'+n+'</b> enfant'+(n>1?'s':'')+' déjà inscrit'+(n>1?'s':'')+petit;
       }
