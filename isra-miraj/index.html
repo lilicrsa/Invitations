@@ -175,7 +175,7 @@ textarea{min-height:72px;resize:vertical}
 
 <main id="page">
   <section id="hero">
-    <div class="hello"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><path d="M30 5a19 19 0 1 0 13 31A15 15 0 0 1 30 5z" fill="#f1d27c"/><path d="m37 9 1.6 3.4L42 14l-3.4 1.6L37 19l-1.6-3.4L32 14l3.4-1.6z" fill="#fff6d6"/></svg><span>Vous êtes invités</span></div>
+    <div class="hello"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><path d="M30 5a19 19 0 1 0 13 31A15 15 0 0 1 30 5z" fill="#f1d27c"/><path d="m37 9 1.6 3.4L42 14l-3.4 1.6L37 19l-1.6-3.4L32 14l3.4-1.6z" fill="#fff6d6"/></svg></div>
     <div class="posterbox">
       <img class="poster" src="affiche-17h.jpg" alt="Isra Wal Mi'raj – Le voyage nocturne. Mardi 29 décembre, de 14h à 17h, enfants de 6 à 11 ans, Centre MQI, La Courneuve." width="1281" height="1600">
       <a class="hot" style="left:2%;width:31.6%" href="https://www.google.com/maps/search/?api=1&query=Centre+MQI+1+rue+de+la+Pr%C3%A9v%C3%B4t%C3%A9+La+Courneuve" target="_blank" rel="noopener" aria-label="Ouvrir le lieu dans la carte : Centre MQI, 1 rue de la Prévôté, La Courneuve"></a>
@@ -217,11 +217,14 @@ textarea{min-height:72px;resize:vertical}
         <label for="allergies">Allergie alimentaire <span style="font-weight:400;opacity:.8">(laisser vide s'il n'y en a pas)</span></label>
         <textarea id="allergies" maxlength="500" placeholder="Ex. arachides, œufs…"></textarea>
 
-        <label>J'autorise mon enfant à apparaître dans les vidéos récapitulatives de l'événement</label>
+        <label>J'autorise mon enfant à apparaître sur les photos et vidéos de l'événement</label>
         <div class="choice">
           <label><input type="radio" name="consent" value="oui"><span>Oui</span></label>
           <label><input type="radio" name="consent" value="non"><span>Non</span></label>
         </div>
+
+        <label for="remarques">Avez-vous des remarques ? <span style="font-weight:400;opacity:.8">(facultatif)</span></label>
+        <textarea id="remarques" maxlength="1000" placeholder="Une précision, une question…"></textarea>
 
         <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="err" id="err" role="alert"></div>
@@ -393,9 +396,9 @@ textarea{min-height:72px;resize:vertical}
     if(!villeOK && !apiHS) return fail('Merci de choisir votre ville dans la liste proposée (tapez le nom ou le code postal).');
     if(tel.replace(/\D/g,'').length<8) return fail('Merci d\'indiquer un numéro de téléphone valide.');
     if(!inst) return fail('Merci de répondre à la question sur l\'institut Alif.');
-    if(!cons) return fail('Merci de répondre à la question sur les vidéos récapitulatives.');
+    if(!cons) return fail('Merci de répondre à la question sur les photos et vidéos.');
     sending=true; var b=$('send'); b.textContent='Envoi…'; b.disabled=true;
-    rpc('isra_register',{p:{enfants:list,ville:ville,telephone:tel,institut:inst,consentement:cons,allergies:$('allergies').value.trim(),website:$('website').value}})
+    rpc('isra_register',{p:{enfants:list,ville:ville,telephone:tel,institut:inst,consentement:cons,allergies:$('allergies').value.trim(),remarques:$('remarques').value.trim(),website:$('website').value}})
       .then(function(r){
         if(!r||!r.ok) throw new Error('refus');
         memo();

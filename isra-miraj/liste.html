@@ -79,7 +79,7 @@ tr.petit td{color:#9fb6d0}
     </div>
     <div class="bar"><button id="csv" type="button">Télécharger (Excel / CSV)</button><button class="alt" id="refresh" type="button">Actualiser</button><span id="maj" style="color:#5d6c80;font-size:.85rem"></span></div>
     <div class="tablewrap"><div class="scroll"><table><thead><tr>
-      <th>Nom</th><th>Prénom</th><th>Âge</th><th>Ville</th><th>Téléphone</th><th>Institut Alif</th><th>Allergie</th><th>Autorise les vidéos</th><th>Reçu le</th>
+      <th>Nom</th><th>Prénom</th><th>Âge</th><th>Ville</th><th>Téléphone</th><th>Institut Alif</th><th>Allergie</th><th>Autorise photos/vidéos</th><th>Remarques</th><th>Reçu le</th>
     </tr></thead><tbody id="rows"></tbody></table></div></div>
   </div>
 </div>
@@ -104,12 +104,12 @@ tr.petit td{color:#9fb6d0}
       if(l.allergies) alg++;
       (l.enfants||[]).forEach(function(k){
         var petit=k.age<=4; if(petit) petits++; else comptes++; if(l.institut) alif++;
-        flat.push({date:dt,nom:k.nom,prenom:k.prenom,age:k.age,petit:petit,ville:l.ville,tel:l.telephone,institut:l.institut?'Oui':'Non',allergies:l.allergies||'',consent:l.consentement?'Oui':'Non'});
+        flat.push({date:dt,nom:k.nom,prenom:k.prenom,age:k.age,petit:petit,ville:l.ville,tel:l.telephone,institut:l.institut?'Oui':'Non',allergies:l.allergies||'',consent:l.consentement?'Oui':'Non',remarques:l.remarques||''});
       });
     });
     $('s-enf').textContent=comptes; $('s-petits').textContent=petits; $('s-fam').textContent=lignes.length; $('s-alif').textContent=alif; $('s-allergies').textContent=alg;
     $('rows').innerHTML=flat.map(function(r){
-      return '<tr'+(r.petit?' class="petit"':'')+'><td data-l="Nom">'+esc(r.nom)+'</td><td data-l="Prénom">'+esc(r.prenom)+'</td><td data-l="Âge">'+r.age+(r.petit?'<span class="tag">hors places</span>':'')+'</td><td data-l="Ville">'+esc(r.ville)+'</td><td data-l="Téléphone">'+esc(r.tel)+'</td><td data-l="Institut Alif">'+r.institut+'</td><td data-l="Allergie">'+esc(r.allergies||'—')+'</td><td data-l="Autorise les vidéos">'+r.consent+'</td><td data-l="Reçu le">'+esc(r.date)+'</td></tr>';
+      return '<tr'+(r.petit?' class="petit"':'')+'><td data-l="Nom">'+esc(r.nom)+'</td><td data-l="Prénom">'+esc(r.prenom)+'</td><td data-l="Âge">'+r.age+(r.petit?'<span class="tag">hors places</span>':'')+'</td><td data-l="Ville">'+esc(r.ville)+'</td><td data-l="Téléphone">'+esc(r.tel)+'</td><td data-l="Institut Alif">'+r.institut+'</td><td data-l="Allergie">'+esc(r.allergies||'—')+'</td><td data-l="Autorise photos/vidéos">'+r.consent+'</td><td data-l="Remarques">'+esc(r.remarques||'—')+'</td><td data-l="Reçu le">'+esc(r.date)+'</td></tr>';
     }).join('')||'<tr><td colspan="9" class="vide">Aucune inscription pour le moment.</td></tr>';
     $('maj').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   }
@@ -117,9 +117,9 @@ tr.petit td{color:#9fb6d0}
   $('code').addEventListener('keydown',function(e){ if(e.key==='Enter') $('ok').click(); });
   $('refresh').addEventListener('click',load);
   $('csv').addEventListener('click',function(){
-    var head=['Nom','Prénom','Âge','Compté dans les places','Ville','Téléphone','Institut Alif','Allergie','Autorise les vidéos','Reçu le'];
+    var head=['Nom','Prénom','Âge','Compté dans les places','Ville','Téléphone','Institut Alif','Allergie','Autorise photos/vidéos','Remarques','Reçu le'];
     function q(v){ v=String(v==null?'':v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }
-    var lines=[head.map(q).join(';')].concat(flat.map(function(r){ return [r.nom,r.prenom,r.age,r.petit?'Non':'Oui',r.ville,r.tel,r.institut,r.allergies,r.consent,r.date].map(q).join(';'); }));
+    var lines=[head.map(q).join(';')].concat(flat.map(function(r){ return [r.nom,r.prenom,r.age,r.petit?'Non':'Oui',r.ville,r.tel,r.institut,r.allergies,r.consent,r.remarques,r.date].map(q).join(';'); }));
     var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='inscriptions-isra-miraj.csv'; document.body.appendChild(a); a.click(); a.remove();
   });
