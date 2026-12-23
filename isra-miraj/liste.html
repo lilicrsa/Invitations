@@ -45,18 +45,29 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 tr.petit td{color:#9fb6d0}
 .tag{display:inline-block;font-size:.7rem;background:var(--or);border-radius:6px;padding:0 .4rem;margin-left:.35rem;color:var(--nuit);font-weight:600}
 .vide{text-align:center;color:#9fb6d0;padding:1.4rem}
-@media (max-width:700px){
-  h1{font-size:1.9rem}
-  table,thead,tbody,tr,td{display:block}
-  thead{display:none}
-  tbody tr{margin:.7rem;padding:.7rem .9rem;border:1px solid rgba(241,210,124,.55);border-radius:16px;background:rgba(10,45,92,.55)}
-  td{border:0;padding:.22rem 0;display:flex;justify-content:space-between;gap:1rem}
-  td::before{content:attr(data-l);color:var(--or2);font-size:.8rem;letter-spacing:.04em;flex:0 0 7.5rem}
-  td:first-child{font-family:var(--serif);font-weight:700;font-size:1.35rem}
-  td:first-child::before{content:none}
-  td:nth-child(2){font-family:var(--serif);font-weight:700;font-size:1.35rem;margin-top:-.4rem}
-  td:nth-child(2)::before{content:none}
-}
+[hidden]{display:none!important}
+.viewbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.2rem 0 .8rem}
+.seg{display:inline-flex;border:1.5px solid var(--or);border-radius:999px;overflow:hidden}
+.seg button{border-radius:0;box-shadow:none;background:transparent;color:var(--or2);font-size:1rem;padding:.5rem 1.2rem}
+.seg button.on{background:linear-gradient(#f7e3a0,#d9ad45);color:var(--nuit)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:0 0 .6rem}
+.filters .f-search{grid-column:1/-1}
+.filters select{font:inherit;padding:.65rem .8rem;border:1.5px solid rgba(241,210,124,.5);border-radius:12px;width:100%;background:rgba(255,250,236,.96);color:#10243f}
+.filters label{font-size:.75rem;margin:0 0 .2rem;letter-spacing:.03em}
+.count{color:#cfe0f3;font-size:.9rem;margin:.2rem 0 .8rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.count button{font-size:.9rem;padding:.35rem .9rem}
+th.s{cursor:pointer;user-select:none}
+th.s:hover{background:rgba(241,210,124,.26)}
+th.s .ar{display:inline-block;width:1em;color:#fff6d6}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.8rem}
+.card{padding:.8rem 1rem;border:1px solid rgba(241,210,124,.55);border-radius:16px;background:rgba(10,45,92,.55)}
+.card.petit{opacity:.85}
+.card h3{font-family:var(--serif);font-weight:700;font-size:1.35rem;line-height:1.2;color:#fff}
+.card .pn{font-family:var(--serif);font-weight:700;font-size:1.35rem;line-height:1.2;color:#fff;margin-bottom:.35rem}
+.card .l{display:flex;justify-content:space-between;gap:1rem;padding:.22rem 0;font-size:.95rem}
+.card .l span:first-child{color:var(--or2);font-size:.8rem;letter-spacing:.04em;flex:0 0 7.5rem}
+.card .l span:last-child{text-align:right;word-break:break-word}
+@media (max-width:700px){ h1{font-size:1.9rem} .seg button{padding:.5rem 1rem} }
 </style>
 </head>
 <body>
@@ -78,9 +89,24 @@ tr.petit td{color:#9fb6d0}
       <div class="stat"><b id="s-allergies">0</b><span>inscriptions avec allergie</span></div>
       <div class="stat"><b id="s-aide">0</b><span>inscriptions avec un coup de main</span></div>
     </div>
-    <div class="bar"><button id="csv" type="button">Télécharger (Excel / CSV)</button><button class="alt" id="refresh" type="button">Actualiser</button><span id="maj" style="color:#5d6c80;font-size:.85rem"></span></div>
-    <div class="tablewrap"><div class="scroll"><table><thead><tr>
-      <th>Nom</th><th>Prénom</th><th>Âge</th><th>Ville</th><th>Téléphone</th><th>Institut Alif</th><th>Allergie</th><th>Autorise photos/vidéos</th><th>Coup de main</th><th>Remarques</th><th>Reçu le</th>
+    <div class="viewbar">
+      <div class="seg" role="group" aria-label="Affichage"><button type="button" id="v-fiches" class="on">Fiches</button><button type="button" id="v-table">Tableau</button></div>
+      <button id="csv" type="button">Télécharger (Excel / CSV)</button><button class="alt" id="refresh" type="button">Actualiser</button><span id="maj" style="color:#9fb6d0;font-size:.85rem"></span>
+    </div>
+    <div class="filters">
+      <div class="f-search"><label for="f-q">Rechercher</label><input type="search" id="f-q" placeholder="Nom, prénom, ville, téléphone, remarque…" autocomplete="off"></div>
+      <div><label for="f-ville">Ville</label><select id="f-ville"><option value="">Toutes</option></select></div>
+      <div><label for="f-places">Places</label><select id="f-places"><option value="">Tous</option><option value="oui">Comptés dans les places</option><option value="non">Hors places (moins de 4 ans)</option></select></div>
+      <div><label for="f-institut">Institut Alif</label><select id="f-institut"><option value="">Tous</option><option value="Oui">Oui</option><option value="Non">Non</option></select></div>
+      <div><label for="f-allergie">Allergie</label><select id="f-allergie"><option value="">Tous</option><option value="avec">Avec allergie</option><option value="sans">Sans allergie</option></select></div>
+      <div><label for="f-consent">Photos/vidéos</label><select id="f-consent"><option value="">Tous</option><option value="Oui">Autorisé</option><option value="Non">Non autorisé</option></select></div>
+      <div><label for="f-aide">Coup de main</label><select id="f-aide"><option value="">Tous</option><option value="Oui">Oui</option><option value="Non">Non</option></select></div>
+      <div><label for="f-tri">Trier par</label><select id="f-tri"><option value="ts">Ordre d'arrivée</option><option value="nom">Nom</option><option value="prenom">Prénom</option><option value="age">Âge</option><option value="ville">Ville</option></select></div>
+    </div>
+    <div class="count"><span id="nb"></span><button class="alt" id="dir" type="button" title="Inverser l'ordre">↑ Croissant</button><button class="alt" id="reset" type="button">Réinitialiser les filtres</button></div>
+    <div id="cards" class="cards"></div>
+    <div class="tablewrap" id="tablewrap" hidden><div class="scroll"><table><thead><tr>
+      <th class="s" data-k="nom">Nom<span class="ar"></span></th><th class="s" data-k="prenom">Prénom<span class="ar"></span></th><th class="s" data-k="age">Âge<span class="ar"></span></th><th class="s" data-k="ville">Ville<span class="ar"></span></th><th class="s" data-k="tel">Téléphone<span class="ar"></span></th><th class="s" data-k="institut">Institut Alif<span class="ar"></span></th><th class="s" data-k="allergies">Allergie<span class="ar"></span></th><th class="s" data-k="consent">Photos/vidéos<span class="ar"></span></th><th class="s" data-k="aide">Coup de main<span class="ar"></span></th><th class="s" data-k="remarques">Remarques<span class="ar"></span></th><th class="s" data-k="ts">Reçu le<span class="ar"></span></th>
     </tr></thead><tbody id="rows"></tbody></table></div></div>
   </div>
 </div>
@@ -98,6 +124,9 @@ tr.petit td{color:#9fb6d0}
         $('login').hidden=true; $('main').hidden=false; render(d.lignes);
       }).catch(function(){ $('msg').textContent='Connexion impossible, réessayez.'; });
   }
+  var sortK='ts', sortD=1, mode='fiches', shown=[];
+  try{ if(localStorage.getItem('isra_vue')==='table') mode='table'; }catch(e){}
+  function norm(v){ return String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
   function render(lignes){
     flat=[]; var comptes=0,petits=0,alif=0,alg=0,aide=0;
     lignes.forEach(function(l){
@@ -106,22 +135,74 @@ tr.petit td{color:#9fb6d0}
       if(l.aide) aide++;
       (l.enfants||[]).forEach(function(k){
         var petit=k.age<4; if(petit) petits++; else comptes++; if(l.institut) alif++;
-        flat.push({date:dt,nom:k.nom,prenom:k.prenom,age:k.age,petit:petit,ville:l.ville,tel:l.telephone,institut:l.institut?'Oui':'Non',allergies:l.allergies||'',consent:l.consentement?'Oui':'Non',aide:l.aide?'Oui':'Non',remarques:l.remarques||''});
+        var r={date:dt,ts:d.getTime(),nom:k.nom,prenom:k.prenom,age:k.age,petit:petit,ville:l.ville,tel:l.telephone,institut:l.institut?'Oui':'Non',allergies:l.allergies||'',consent:l.consentement?'Oui':'Non',aide:l.aide?'Oui':'Non',remarques:l.remarques||''};
+        r.txt=norm([r.nom,r.prenom,r.age,r.ville,r.tel,r.allergies,r.remarques].join(' '));
+        flat.push(r);
       });
     });
     $('s-enf').textContent=comptes; $('s-petits').textContent=petits; $('s-fam').textContent=lignes.length; $('s-alif').textContent=alif; $('s-allergies').textContent=alg; $('s-aide').textContent=aide;
-    $('rows').innerHTML=flat.map(function(r){
-      return '<tr'+(r.petit?' class="petit"':'')+'><td data-l="Nom">'+esc(r.nom)+'</td><td data-l="Prénom">'+esc(r.prenom)+'</td><td data-l="Âge">'+r.age+(r.petit?'<span class="tag">hors places</span>':'')+'</td><td data-l="Ville">'+esc(r.ville)+'</td><td data-l="Téléphone">'+esc(r.tel)+'</td><td data-l="Institut Alif">'+r.institut+'</td><td data-l="Allergie">'+esc(r.allergies||'—')+'</td><td data-l="Autorise photos/vidéos">'+r.consent+'</td><td data-l="Coup de main">'+r.aide+'</td><td data-l="Remarques">'+esc(r.remarques||'—')+'</td><td data-l="Reçu le">'+esc(r.date)+'</td></tr>';
-    }).join('')||'<tr><td colspan="9" class="vide">Aucune inscription pour le moment.</td></tr>';
+    var sel=$('f-ville'), cur=sel.value, vs=[]; flat.forEach(function(r){ if(vs.indexOf(r.ville)<0) vs.push(r.ville); }); vs.sort(function(a,b){return a.localeCompare(b,'fr');});
+    sel.innerHTML='<option value="">Toutes</option>'+vs.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join(''); sel.value=vs.indexOf(cur)>=0?cur:'';
     $('maj').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    vue();
   }
+  function filtres(){
+    return {q:norm($('f-q').value.trim()),ville:$('f-ville').value,places:$('f-places').value,institut:$('f-institut').value,allergie:$('f-allergie').value,consent:$('f-consent').value,aide:$('f-aide').value};
+  }
+  function actifs(f){ return !!(f.q||f.ville||f.places||f.institut||f.allergie||f.consent||f.aide); }
+  function vue(){
+    var f=filtres();
+    shown=flat.filter(function(r){
+      if(f.q && r.txt.indexOf(f.q)<0) return false;
+      if(f.ville && r.ville!==f.ville) return false;
+      if(f.places==='oui' && r.petit) return false;
+      if(f.places==='non' && !r.petit) return false;
+      if(f.institut && r.institut!==f.institut) return false;
+      if(f.allergie==='avec' && !r.allergies) return false;
+      if(f.allergie==='sans' && r.allergies) return false;
+      if(f.consent && r.consent!==f.consent) return false;
+      if(f.aide && r.aide!==f.aide) return false;
+      return true;
+    });
+    shown.sort(function(a,b){
+      var x=a[sortK], y=b[sortK], c;
+      if(typeof x==='number'&&typeof y==='number') c=x-y; else c=String(x==null?'':x).localeCompare(String(y==null?'':y),'fr',{numeric:true,sensitivity:'base'});
+      if(c===0) c=a.ts-b.ts;
+      return c*sortD;
+    });
+    var on=actifs(f);
+    $('nb').textContent=shown.length+' enfant'+(shown.length>1?'s':'')+(on?' sur '+flat.length:'');
+    $('reset').style.display=on?'':'none';
+    $('csv').textContent=on?'Télécharger la sélection ('+shown.length+')':'Télécharger (Excel / CSV)';
+    $('dir').textContent=sortD>0?'↑ Croissant':'↓ Décroissant'; $('f-tri').value=['ts','nom','prenom','age','ville'].indexOf(sortK)>=0?sortK:'ts';
+    var vide='Aucune inscription'+(on?' ne correspond aux filtres.':' pour le moment.');
+    $('cards').innerHTML=shown.map(function(r){
+      function L(l,v){ return '<div class="l"><span>'+l+'</span><span>'+v+'</span></div>'; }
+      return '<article class="card'+(r.petit?' petit':'')+'"><h3>'+esc(r.nom)+'</h3><div class="pn">'+esc(r.prenom)+'</div>'+
+        L('Âge',r.age+(r.petit?'<span class="tag">hors places</span>':''))+L('Ville',esc(r.ville))+L('Téléphone',esc(r.tel))+L('Institut Alif',r.institut)+L('Allergie',esc(r.allergies||'—'))+L('Photos/vidéos',r.consent)+L('Coup de main',r.aide)+L('Remarques',esc(r.remarques||'—'))+L('Reçu le',esc(r.date))+'</article>';
+    }).join('')||'<div class="vide" style="grid-column:1/-1">'+vide+'</div>';
+    $('rows').innerHTML=shown.map(function(r){
+      return '<tr'+(r.petit?' class="petit"':'')+'><td>'+esc(r.nom)+'</td><td>'+esc(r.prenom)+'</td><td>'+r.age+(r.petit?'<span class="tag">hors places</span>':'')+'</td><td>'+esc(r.ville)+'</td><td>'+esc(r.tel)+'</td><td>'+r.institut+'</td><td>'+esc(r.allergies||'—')+'</td><td>'+r.consent+'</td><td>'+r.aide+'</td><td>'+esc(r.remarques||'—')+'</td><td>'+esc(r.date)+'</td></tr>';
+    }).join('')||'<tr><td colspan="11" class="vide">'+vide+'</td></tr>';
+    Array.prototype.forEach.call(document.querySelectorAll('th.s'),function(th){ th.querySelector('.ar').textContent=th.getAttribute('data-k')===sortK?(sortD>0?'▲':'▼'):''; });
+    $('v-fiches').classList.toggle('on',mode==='fiches'); $('v-table').classList.toggle('on',mode==='table');
+    $('cards').hidden=mode!=='fiches'; $('tablewrap').hidden=mode!=='table';
+  }
+  function trier(k){ if(sortK===k) sortD=-sortD; else { sortK=k; sortD=1; } vue(); }
+  Array.prototype.forEach.call(document.querySelectorAll('th.s'),function(th){ th.addEventListener('click',function(){ trier(th.getAttribute('data-k')); }); });
+  ['f-q','f-ville','f-places','f-institut','f-allergie','f-consent','f-aide'].forEach(function(id){ $(id).addEventListener('input',vue); $(id).addEventListener('change',vue); });
+  $('f-tri').addEventListener('change',function(){ sortK=$('f-tri').value; sortD=1; vue(); });
+  $('dir').addEventListener('click',function(){ sortD=-sortD; vue(); });
+  $('reset').addEventListener('click',function(){ ['f-q','f-ville','f-places','f-institut','f-allergie','f-consent','f-aide'].forEach(function(id){ $(id).value=''; }); vue(); });
+  $('v-fiches').addEventListener('click',function(){ mode='fiches'; try{localStorage.setItem('isra_vue','fiches');}catch(e){} vue(); });
+  $('v-table').addEventListener('click',function(){ mode='table'; try{localStorage.setItem('isra_vue','table');}catch(e){} vue(); });
   $('ok').addEventListener('click',function(){ code=$('code').value.trim(); if(code) load(); });
   $('code').addEventListener('keydown',function(e){ if(e.key==='Enter') $('ok').click(); });
   $('refresh').addEventListener('click',load);
   $('csv').addEventListener('click',function(){
     var head=['Nom','Prénom','Âge','Compté dans les places','Ville','Téléphone','Institut Alif','Allergie','Autorise photos/vidéos','Coup de main','Remarques','Reçu le'];
     function q(v){ v=String(v==null?'':v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }
-    var lines=[head.map(q).join(';')].concat(flat.map(function(r){ return [r.nom,r.prenom,r.age,r.petit?'Non':'Oui',r.ville,r.tel,r.institut,r.allergies,r.consent,r.aide,r.remarques,r.date].map(q).join(';'); }));
+    var lines=[head.map(q).join(';')].concat(shown.map(function(r){ return [r.nom,r.prenom,r.age,r.petit?'Non':'Oui',r.ville,r.tel,r.institut,r.allergies,r.consent,r.aide,r.remarques,r.date].map(q).join(';'); }));
     var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='inscriptions-isra-miraj.csv'; document.body.appendChild(a); a.click(); a.remove();
   });
