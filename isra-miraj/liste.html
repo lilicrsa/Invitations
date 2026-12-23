@@ -146,8 +146,8 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
       var legacy=!!l.allergies && !/^(non?|aucune?|rien|ras|neant|none|n\/a|nan|-+)[.! ]*$/.test(norm(l.allergies).trim());
       if(l.aide) aide++;
       (l.enfants||[]).forEach(function(k){
-        var petit=k.age<4; if(petit) petits++; else comptes++; var aAlg=('allergie' in k)?!!k.allergie:legacy, aTxt=('allergie' in k)?(k.allergie||''):(l.allergies||''); if(l.institut) alif++; if(aAlg) alg++;
-        var r={date:dt,ts:d.getTime(),nom:k.nom,prenom:k.prenom,age:k.age,petit:petit,ville:l.ville,tel:l.telephone,institut:l.institut?'Oui':'Non',allergies:aTxt,alg:aAlg,consent:l.consentement?'Oui':'Non',aide:l.aide?'Oui':'Non',remarques:l.remarques||''};
+        var petit=k.age<4; if(petit) petits++; else comptes++; var aAlg=('allergie' in k)?!!k.allergie:legacy, aTxt=('allergie' in k)?(k.allergie||''):(l.allergies||''); var aInst=('institut' in k)?!!k.institut:!!l.institut; if(aInst) alif++; if(aAlg) alg++;
+        var r={date:dt,ts:d.getTime(),nom:k.nom,prenom:k.prenom,age:k.age,petit:petit,ville:l.ville,tel:l.telephone,institut:aInst?'Oui':'Non',allergies:aTxt,alg:aAlg,consent:l.consentement?'Oui':'Non',aide:l.aide?'Oui':'Non',remarques:l.remarques||''};
         r.txt=norm([r.nom,r.prenom,r.age,r.ville,r.tel,r.allergies,r.remarques].join(' '));
         flat.push(r);
       });

@@ -214,12 +214,6 @@ input.bad,textarea.bad{border-color:#ff6b6b!important;box-shadow:0 0 0 2px rgba(
         <label for="tel" class="req">Numéro de téléphone</label>
         <input type="tel" id="tel" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="06 00 00 00 00" required>
 
-        <label class="req">Votre enfant est-il inscrit à l'institut Alif de Minhaj-ul-Quran ?</label>
-        <div class="choice">
-          <label><input type="radio" name="institut" value="oui"><span>Oui</span></label>
-          <label><input type="radio" name="institut" value="non"><span>Non</span></label>
-        </div>
-
         <label class="req">J'autorise mon enfant à apparaître sur les photos et vidéos de l'événement</label>
         <div class="choice">
           <label><input type="radio" name="consent" value="oui"><span>Oui</span></label>
@@ -335,8 +329,10 @@ input.bad,textarea.bad{border-color:#ff6b6b!important;box-shadow:0 0 0 2px rgba(
       '<div class="row2"><div><label class="req">Nom</label><input type="text" class="k-nom" maxlength="60" autocomplete="family-name"></div>'+
       '<div><label class="req">Prénom</label><input type="text" class="k-prenom" maxlength="60" autocomplete="given-name"></div></div>'+
       '<label class="req">Âge</label><input type="number" class="k-age" min="0" max="17" inputmode="numeric" placeholder="Ex. 8">'+
+      '<label class="req">Cet enfant est-il inscrit à l\'institut Alif de Minhaj-ul-Quran ?</label>'+
+      '<div class="choice"><label><input type="radio" class="k-inst" name="inst'+(++kidSeq)+'" value="oui"><span>Oui</span></label><label><input type="radio" class="k-inst" name="inst'+kidSeq+'" value="non"><span>Non</span></label></div>'+
       '<label class="req">Cet enfant a-t-il une allergie alimentaire ?</label>'+
-      '<div class="choice"><label><input type="radio" class="k-alg" name="alg'+(++kidSeq)+'" value="oui"><span>Oui</span></label><label><input type="radio" class="k-alg" name="alg'+kidSeq+'" value="non"><span>Non</span></label></div>'+
+      '<div class="choice"><label><input type="radio" class="k-alg" name="alg'+kidSeq+'" value="oui"><span>Oui</span></label><label><input type="radio" class="k-alg" name="alg'+kidSeq+'" value="non"><span>Non</span></label></div>'+
       '<div class="k-algbox" hidden><label class="req">Précisez l\'allergie</label><textarea class="k-algt" maxlength="300" placeholder="Ex. arachides, œufs…"></textarea></div>';
     d.addEventListener('change',function(e){ if(e.target.classList.contains('k-alg')){ var oui=e.target.value==='oui', bx=d.querySelector('.k-algbox'); bx.hidden=!oui; if(!oui){ var t=d.querySelector('.k-algt'); t.value=''; if(t._fe){ t._fe.remove(); t._fe=null; t.classList.remove('bad'); } } } });
     kids.appendChild(d);
@@ -412,21 +408,23 @@ input.bad,textarea.bad{border-color:#ff6b6b!important;box-shadow:0 0 0 2px rgba(
       if(!pre) bad(inP,inP.previousElementSibling,'Obligatoire');
       if(ageS==='') bad(inA,inA.previousElementSibling,OBL);
       else if(!/^\d{1,2}$/.test(ageS)||Number(ageS)>17) bad(inA,inA.previousElementSibling,'Indiquez l\'âge en chiffres (de 0 à 17).');
+      var rin=k.querySelector('.k-inst:checked');
+      if(!rin){ var chi=k.querySelector('.k-inst').closest('.choice'); bad(chi,chi.previousElementSibling,'Ce champ est obligatoire : merci de choisir une réponse.'); }
       var rad=k.querySelector('.k-alg:checked'), inT=k.querySelector('.k-algt'), at=inT.value.trim();
       if(!rad){ var chx=k.querySelector('.k-alg').closest('.choice'); bad(chx,chx.previousElementSibling,'Ce champ est obligatoire : merci de choisir une réponse.'); }
       else if(rad.value==='oui' && at.length<2) bad(inT,inT.previousElementSibling,OBL);
-      list.push({nom:nom,prenom:pre,age:Number(ageS),allergie:rad?rad.value:'',allergies:rad&&rad.value==='oui'?at:''});
+      list.push({nom:nom,prenom:pre,age:Number(ageS),institut:rin?rin.value:'',allergie:rad?rad.value:'',allergies:rad&&rad.value==='oui'?at:''});
     }
     var ville=$('ville').value.trim(), tel=$('tel').value.trim();
-    var inst=form.elements.institut.value, cons=form.elements.consent.value, aide=form.elements.aide.value;
+    var cons=form.elements.consent.value, aide=form.elements.aide.value;
     if(ville.length<2) bad($('ville'),document.querySelector('label[for=ville]'),OBL);
     else if(!villeOK && !apiHS) bad($('ville'),document.querySelector('label[for=ville]'),'Choisissez votre ville dans la liste proposée (nom ou code postal).');
     if(tel==='') bad($('tel'),document.querySelector('label[for=tel]'),OBL);
     else if(tel.replace(/\D/g,'').length<8) bad($('tel'),document.querySelector('label[for=tel]'),'Numéro de téléphone invalide.');
-    [['institut',inst],['consent',cons],['aide',aide]].forEach(function(q){ if(!q[1]){ var ch=form.elements[q[0]][0].closest('.choice'); bad(ch,ch.previousElementSibling,'Ce champ est obligatoire : merci de choisir une réponse.'); } });
+    [['consent',cons],['aide',aide]].forEach(function(q){ if(!q[1]){ var ch=form.elements[q[0]][0].closest('.choice'); bad(ch,ch.previousElementSibling,'Ce champ est obligatoire : merci de choisir une réponse.'); } });
     if(feList.length){ err.textContent='Merci de remplir les champs obligatoires (*) avant d\'envoyer.'; feList[0].scrollIntoView({block:'center',behavior:'smooth'}); return; }
     sending=true; var b=$('send'); b.textContent='Envoi…'; b.disabled=true;
-    rpc('isra_register',{p:{enfants:list,ville:ville,telephone:tel,institut:inst,consentement:cons,aide:aide,remarques:$('remarques').value.trim(),website:$('website').value}})
+    rpc('isra_register',{p:{enfants:list,ville:ville,telephone:tel,consentement:cons,aide:aide,remarques:$('remarques').value.trim(),website:$('website').value}})
       .then(function(r){
         if(!r||!r.ok) throw new Error('refus');
         memo();
