@@ -55,10 +55,12 @@ tr.petit td{color:#9fb6d0}
 .filters .f-search{grid-column:1/-1}
 .filters select{font:inherit;padding:.65rem .8rem;border:1.5px solid rgba(241,210,124,.5);border-radius:12px;width:100%;background:rgba(255,250,236,.96);color:#10243f}
 .filters label{font-size:.75rem;margin:0 0 .2rem;letter-spacing:.03em}
-.capbar{margin:.2rem 0 .7rem}
-.capbar button{font-size:1.05rem;padding:.55rem 1.3rem}
+.capbar{margin:.2rem 0 .7rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.capbar button{font-size:1rem;padding:.5rem 1rem}
 .tools{display:flex;gap:.6rem;margin:0 0 .7rem;flex-wrap:wrap}
-.tools button{font-size:1.05rem;padding:.55rem 1.3rem}
+.tools{align-items:center}
+.tools{gap:.45rem}
+.tools button{font-size:.9rem;padding:.45rem .8rem;white-space:nowrap}
 .tools button.on{background:rgba(241,210,124,.2)}
 .panelx{margin:0 0 .6rem;padding:.8rem;border:1.5px solid rgba(241,210,124,.45);border-radius:16px;background:rgba(4,26,56,.7)}
 .panelx .filters{margin:0}
@@ -97,17 +99,16 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
       <div class="stat"><b id="s-fam">0</b><span>inscriptions (familles)</span></div>
       <div class="stat"><b id="s-aide">0</b><span>inscriptions avec un coup de main</span></div>
     </div>
-    <div class="capbar"><button type="button" class="alt" id="b-cap">Modifier le nombre de places</button></div>
+    <div class="capbar"><button type="button" class="alt" id="b-cap">Modifier le nombre de places</button><button class="alt" id="refresh" type="button">Actualiser</button><span id="maj" style="color:#9fb6d0;font-size:.85rem"></span></div>
     <div class="panelx" id="p-cap" hidden>
       <label for="cap-n">Nombre de places disponibles</label>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center"><input type="number" id="cap-n" min="0" max="1000" inputmode="numeric" style="max-width:140px"><button type="button" id="cap-ok" style="font-size:1.05rem;padding:.55rem 1.3rem">Enregistrer</button><button type="button" class="alt" id="cap-annuler" style="font-size:1.05rem;padding:.55rem 1.3rem">Annuler</button></div>
       <div class="msg" id="cap-msg" style="margin-top:.5rem"></div>
     </div>
     <div class="viewbar">
-      <div class="seg" role="group" aria-label="Affichage"><button type="button" id="v-fiches" class="on">Fiches</button><button type="button" id="v-table">Tableau</button></div>
-      <button id="csv" type="button">Télécharger (Excel / CSV)</button><button class="alt" id="refresh" type="button">Actualiser</button><span id="maj" style="color:#9fb6d0;font-size:.85rem"></span>
+      <div class="seg" role="group" aria-label="Affichage"><button type="button" id="v-fiches" class="on">Vue fiche</button><button type="button" id="v-table">Vue tableau</button></div>
     </div>
-    <div class="tools"><button type="button" class="alt" id="b-filtrer" aria-expanded="false">Filtrer</button><button type="button" class="alt" id="b-trier" aria-expanded="false">Trier</button></div>
+    <div class="tools"><button type="button" class="alt" id="b-filtrer" aria-expanded="false">Filtrer</button><button type="button" class="alt" id="b-trier" aria-expanded="false">Trier</button><button id="csv" type="button">Télécharger (Excel / CSV)</button></div>
     <div class="panelx" id="p-filtrer" hidden><div class="filters">
       <div class="f-search"><label for="f-q">Rechercher</label><input type="search" id="f-q" placeholder="Nom, prénom, ville, téléphone, remarque…" autocomplete="off"></div>
       <div><label for="f-ville">Ville</label><select id="f-ville"><option value="">Toutes</option></select></div>
