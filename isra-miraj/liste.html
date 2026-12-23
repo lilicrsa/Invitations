@@ -91,7 +91,7 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
       <div class="stat"><b id="s-petits">0</b><span>enfants de moins de 4 ans (hors places)</span></div>
       <div class="stat"><b id="s-fam">0</b><span>inscriptions (familles)</span></div>
       <div class="stat"><b id="s-alif">0</b><span>enfants de l'institut Alif</span></div>
-      <div class="stat"><b id="s-allergies">0</b><span>inscriptions avec allergie</span></div>
+      <div class="stat"><b id="s-allergies">0</b><span>enfants avec allergie</span></div>
       <div class="stat"><b id="s-aide">0</b><span>inscriptions avec un coup de main</span></div>
     </div>
     <div class="viewbar">
@@ -143,11 +143,11 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
     flat=[]; var comptes=0,petits=0,alif=0,alg=0,aide=0;
     lignes.forEach(function(l){
       var d=new Date(l.created_at), dt=d.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-      if(l.allergies) alg++;
+      var aAlg=!!l.allergies && !/^(non?|aucune?|rien|ras|neant|none|n\/a|nan|-+)[.! ]*$/.test(norm(l.allergies).trim());
       if(l.aide) aide++;
       (l.enfants||[]).forEach(function(k){
-        var petit=k.age<4; if(petit) petits++; else comptes++; if(l.institut) alif++;
-        var r={date:dt,ts:d.getTime(),nom:k.nom,prenom:k.prenom,age:k.age,petit:petit,ville:l.ville,tel:l.telephone,institut:l.institut?'Oui':'Non',allergies:l.allergies||'',consent:l.consentement?'Oui':'Non',aide:l.aide?'Oui':'Non',remarques:l.remarques||''};
+        var petit=k.age<4; if(petit) petits++; else comptes++; if(l.institut) alif++; if(aAlg) alg++;
+        var r={date:dt,ts:d.getTime(),nom:k.nom,prenom:k.prenom,age:k.age,petit:petit,ville:l.ville,tel:l.telephone,institut:l.institut?'Oui':'Non',allergies:l.allergies||'',alg:aAlg,consent:l.consentement?'Oui':'Non',aide:l.aide?'Oui':'Non',remarques:l.remarques||''};
         r.txt=norm([r.nom,r.prenom,r.age,r.ville,r.tel,r.allergies,r.remarques].join(' '));
         flat.push(r);
       });
@@ -170,8 +170,8 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
       if(f.places==='oui' && r.petit) return false;
       if(f.places==='non' && !r.petit) return false;
       if(f.institut && r.institut!==f.institut) return false;
-      if(f.allergie==='avec' && !r.allergies) return false;
-      if(f.allergie==='sans' && r.allergies) return false;
+      if(f.allergie==='avec' && !r.alg) return false;
+      if(f.allergie==='sans' && r.alg) return false;
       if(f.consent && r.consent!==f.consent) return false;
       if(f.aide && r.aide!==f.aide) return false;
       return true;
