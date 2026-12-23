@@ -55,6 +55,8 @@ tr.petit td{color:#9fb6d0}
 .filters .f-search{grid-column:1/-1}
 .filters select{font:inherit;padding:.65rem .8rem;border:1.5px solid rgba(241,210,124,.5);border-radius:12px;width:100%;background:rgba(255,250,236,.96);color:#10243f}
 .filters label{font-size:.75rem;margin:0 0 .2rem;letter-spacing:.03em}
+.capbar{margin:.2rem 0 .7rem}
+.capbar button{font-size:1.05rem;padding:.55rem 1.3rem}
 .tools{display:flex;gap:.6rem;margin:0 0 .7rem;flex-wrap:wrap}
 .tools button{font-size:1.05rem;padding:.55rem 1.3rem}
 .tools button.on{background:rgba(241,210,124,.2)}
@@ -94,6 +96,12 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
       <div class="stat"><b id="s-alif">0</b><span>enfants de l'institut Alif</span></div>
       <div class="stat"><b id="s-fam">0</b><span>inscriptions (familles)</span></div>
       <div class="stat"><b id="s-aide">0</b><span>inscriptions avec un coup de main</span></div>
+    </div>
+    <div class="capbar"><button type="button" class="alt" id="b-cap">Modifier le nombre de places</button></div>
+    <div class="panelx" id="p-cap" hidden>
+      <label for="cap-n">Nombre de places disponibles</label>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center"><input type="number" id="cap-n" min="0" max="1000" inputmode="numeric" style="max-width:140px"><button type="button" id="cap-ok" style="font-size:1.05rem;padding:.55rem 1.3rem">Enregistrer</button><button type="button" class="alt" id="cap-annuler" style="font-size:1.05rem;padding:.55rem 1.3rem">Annuler</button></div>
+      <div class="msg" id="cap-msg" style="margin-top:.5rem"></div>
     </div>
     <div class="viewbar">
       <div class="seg" role="group" aria-label="Affichage"><button type="button" id="v-fiches" class="on">Fiches</button><button type="button" id="v-table">Tableau</button></div>
@@ -139,6 +147,19 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
   }
   var cap=0, comptesN=0;
   function majEnf(){ if(cap>0){ $('s-enf').innerHTML=comptesN+'<small>/ '+cap+'</small>'; $('l-enf').textContent='enfants inscrits sur '+cap+' places (moins de 4 ans non comptés)'; } else { $('s-enf').textContent=comptesN; $('l-enf').textContent='enfants inscrits (moins de 4 ans non comptés)'; } }
+  $('b-cap').addEventListener('click',function(){ var P=$('p-cap'); P.hidden=!P.hidden; if(!P.hidden){ $('cap-n').value=cap||''; $('cap-msg').textContent=''; $('cap-n').focus(); } });
+  $('cap-annuler').addEventListener('click',function(){ $('p-cap').hidden=true; });
+  $('cap-ok').addEventListener('click',function(){
+    var v=parseInt($('cap-n').value,10); $('cap-msg').style.color='#ff9b8f';
+    if(isNaN(v)||v<0||v>1000){ $('cap-msg').textContent='Indiquez un nombre entre 0 et 1000.'; return; }
+    $('cap-ok').disabled=true;
+    fetch(URL_+'/rest/v1/rpc/isra_set_capacite',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({code:code,n:v})})
+      .then(function(r){return r.json();}).then(function(d){
+        if(d&&d.ok){ cap=d.capacite; majEnf(); $('cap-msg').style.color='#9fe3b0'; $('cap-msg').textContent='Enregistré : '+cap+' places.'; setTimeout(function(){ $('p-cap').hidden=true; },900); }
+        else $('cap-msg').textContent='Modification refusée. Reconnectez-vous et réessayez.';
+      }).catch(function(){ $('cap-msg').textContent='Connexion impossible, réessayez.'; })
+      .then(function(){ $('cap-ok').disabled=false; });
+  });
   function chargerCap(){ return fetch(URL_+'/rest/v1/rpc/isra_count',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json();}).then(function(c){ cap=parseInt(c&&c.capacite,10)||0; majEnf(); }).catch(function(){}); }
   var sortK='ts', sortD=1, mode='fiches', shown=[];
   try{ if(localStorage.getItem('isra_vue')==='table') mode='table'; }catch(e){}
