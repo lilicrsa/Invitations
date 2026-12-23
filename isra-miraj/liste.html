@@ -127,12 +127,13 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
   var URL_='https://sgatagagyfizuyrinmth.supabase.co', KEY='sb_publishable_YdlXEbQn9ZqILsjT6pyAug_ijgzm5fQ';
   var $=function(i){return document.getElementById(i);}, code='', flat=[];
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  var auto=false;
   function load(){
     $('msg').textContent='';
     return fetch(URL_+'/rest/v1/rpc/isra_list',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({code:code})})
       .then(function(r){return r.json();}).then(function(d){
-        if(!d||!d.ok){ $('msg').textContent='Code incorrect.'; $('main').hidden=true; $('login').hidden=false; return; }
-        $('login').hidden=true; $('main').hidden=false; render(d.lignes);
+        if(!d||!d.ok){ try{sessionStorage.removeItem('isra_code');}catch(e){} $('msg').textContent=auto?'':'Code incorrect.'; $('main').hidden=true; $('login').hidden=false; return; }
+        try{sessionStorage.setItem('isra_code',code);}catch(e){} $('login').hidden=true; $('main').hidden=false; render(d.lignes);
       }).catch(function(){ $('msg').textContent='Connexion impossible, réessayez.'; });
   }
   var sortK='ts', sortD=1, mode='fiches', shown=[];
@@ -217,9 +218,10 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
   $('reset').addEventListener('click',function(){ ['f-q','f-ville','f-places','f-institut','f-allergie','f-consent','f-aide'].forEach(function(id){ $(id).value=''; }); vue(); });
   $('v-fiches').addEventListener('click',function(){ mode='fiches'; try{localStorage.setItem('isra_vue','fiches');}catch(e){} vue(); });
   $('v-table').addEventListener('click',function(){ mode='table'; try{localStorage.setItem('isra_vue','table');}catch(e){} vue(); });
-  $('ok').addEventListener('click',function(){ code=$('code').value.trim(); if(code) load(); });
+  $('ok').addEventListener('click',function(){ code=$('code').value.trim(); auto=false; if(code) load(); });
   $('code').addEventListener('keydown',function(e){ if(e.key==='Enter') $('ok').click(); });
-  $('refresh').addEventListener('click',load);
+  $('refresh').addEventListener('click',function(){ auto=false; load(); });
+  try{ var sc=sessionStorage.getItem('isra_code'); if(sc){ code=sc; auto=true; load().then(function(){ auto=false; }); } }catch(e){}
   $('csv').addEventListener('click',function(){
     var head=['Nom','Prénom','Âge','Compté dans les places','Ville','Téléphone','Institut Alif','Allergie','Autorise photos/vidéos','Coup de main','Remarques','Reçu le'];
     function q(v){ v=String(v==null?'':v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }
