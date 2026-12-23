@@ -208,6 +208,9 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
   ['f-q','f-ville','f-places','f-institut','f-allergie','f-consent','f-aide'].forEach(function(id){ $(id).addEventListener('input',vue); $(id).addEventListener('change',vue); });
   $('f-tri').addEventListener('change',function(){ sortK=$('f-tri').value; sortD=1; vue(); });
   function bascule(p,b){ var P=$(p); P.hidden=!P.hidden; $(b).setAttribute('aria-expanded',String(!P.hidden)); vue(); }
+  function ranger(){ var ch=false; [['p-filtrer','b-filtrer'],['p-trier','b-trier']].forEach(function(x){ if(!$(x[0]).hidden){ $(x[0]).hidden=true; $(x[1]).setAttribute('aria-expanded','false'); ch=true; } }); if(ch) vue(); }
+  document.addEventListener('click',function(e){ var t=e.target; if(t.closest&&(t.closest('.panelx')||t.closest('.tools'))) return; ranger(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') ranger(); });
   $('b-filtrer').addEventListener('click',function(){ bascule('p-filtrer','b-filtrer'); });
   $('b-trier').addEventListener('click',function(){ bascule('p-trier','b-trier'); });
   $('dir').addEventListener('click',function(){ sortD=-sortD; vue(); });
