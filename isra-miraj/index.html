@@ -223,6 +223,12 @@ textarea{min-height:72px;resize:vertical}
           <label><input type="radio" name="consent" value="non"><span>Non</span></label>
         </div>
 
+        <label>Souhaitez-vous nous donner un coup de main lors de l'événement ?</label>
+        <div class="choice">
+          <label><input type="radio" name="aide" value="oui"><span>Oui</span></label>
+          <label><input type="radio" name="aide" value="non"><span>Non</span></label>
+        </div>
+
         <label for="remarques">Avez-vous des remarques ? <span style="font-weight:400;opacity:.8">(facultatif)</span></label>
         <textarea id="remarques" maxlength="1000" placeholder="Une précision, une question…"></textarea>
 
@@ -391,14 +397,15 @@ textarea{min-height:72px;resize:vertical}
       list.push({nom:nom,prenom:pre,age:Number(ageS)});
     }
     var ville=$('ville').value.trim(), tel=$('tel').value.trim();
-    var inst=form.elements.institut.value, cons=form.elements.consent.value;
+    var inst=form.elements.institut.value, cons=form.elements.consent.value, aide=form.elements.aide.value;
     if(ville.length<2) return fail('Merci d\'indiquer votre ville.');
     if(!villeOK && !apiHS) return fail('Merci de choisir votre ville dans la liste proposée (tapez le nom ou le code postal).');
     if(tel.replace(/\D/g,'').length<8) return fail('Merci d\'indiquer un numéro de téléphone valide.');
     if(!inst) return fail('Merci de répondre à la question sur l\'institut Alif.');
     if(!cons) return fail('Merci de répondre à la question sur les photos et vidéos.');
+    if(!aide) return fail('Merci de répondre à la question sur le coup de main.');
     sending=true; var b=$('send'); b.textContent='Envoi…'; b.disabled=true;
-    rpc('isra_register',{p:{enfants:list,ville:ville,telephone:tel,institut:inst,consentement:cons,allergies:$('allergies').value.trim(),remarques:$('remarques').value.trim(),website:$('website').value}})
+    rpc('isra_register',{p:{enfants:list,ville:ville,telephone:tel,institut:inst,consentement:cons,aide:aide,allergies:$('allergies').value.trim(),remarques:$('remarques').value.trim(),website:$('website').value}})
       .then(function(r){
         if(!r||!r.ok) throw new Error('refus');
         memo();
