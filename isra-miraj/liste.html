@@ -54,6 +54,11 @@ tr.petit td{color:#9fb6d0}
 .filters .f-search{grid-column:1/-1}
 .filters select{font:inherit;padding:.65rem .8rem;border:1.5px solid rgba(241,210,124,.5);border-radius:12px;width:100%;background:rgba(255,250,236,.96);color:#10243f}
 .filters label{font-size:.75rem;margin:0 0 .2rem;letter-spacing:.03em}
+.tools{display:flex;gap:.6rem;margin:0 0 .7rem;flex-wrap:wrap}
+.tools button{font-size:1.05rem;padding:.55rem 1.3rem}
+.tools button.on{background:rgba(241,210,124,.2)}
+.panelx{margin:0 0 .6rem;padding:.8rem;border:1.5px solid rgba(241,210,124,.45);border-radius:16px;background:rgba(4,26,56,.7)}
+.panelx .filters{margin:0}
 .count{color:#cfe0f3;font-size:.9rem;margin:.2rem 0 .8rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
 .count button{font-size:.9rem;padding:.35rem .9rem}
 th.s{cursor:pointer;user-select:none}
@@ -93,7 +98,8 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
       <div class="seg" role="group" aria-label="Affichage"><button type="button" id="v-fiches" class="on">Fiches</button><button type="button" id="v-table">Tableau</button></div>
       <button id="csv" type="button">Télécharger (Excel / CSV)</button><button class="alt" id="refresh" type="button">Actualiser</button><span id="maj" style="color:#9fb6d0;font-size:.85rem"></span>
     </div>
-    <div class="filters">
+    <div class="tools"><button type="button" class="alt" id="b-filtrer" aria-expanded="false">Filtrer</button><button type="button" class="alt" id="b-trier" aria-expanded="false">Trier</button></div>
+    <div class="panelx" id="p-filtrer" hidden><div class="filters">
       <div class="f-search"><label for="f-q">Rechercher</label><input type="search" id="f-q" placeholder="Nom, prénom, ville, téléphone, remarque…" autocomplete="off"></div>
       <div><label for="f-ville">Ville</label><select id="f-ville"><option value="">Toutes</option></select></div>
       <div><label for="f-places">Places</label><select id="f-places"><option value="">Tous</option><option value="oui">Comptés dans les places</option><option value="non">Hors places (moins de 4 ans)</option></select></div>
@@ -101,9 +107,14 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
       <div><label for="f-allergie">Allergie</label><select id="f-allergie"><option value="">Tous</option><option value="avec">Avec allergie</option><option value="sans">Sans allergie</option></select></div>
       <div><label for="f-consent">Photos/vidéos</label><select id="f-consent"><option value="">Tous</option><option value="Oui">Autorisé</option><option value="Non">Non autorisé</option></select></div>
       <div><label for="f-aide">Coup de main</label><select id="f-aide"><option value="">Tous</option><option value="Oui">Oui</option><option value="Non">Non</option></select></div>
-      <div><label for="f-tri">Trier par</label><select id="f-tri"><option value="ts">Ordre d'arrivée</option><option value="nom">Nom</option><option value="prenom">Prénom</option><option value="age">Âge</option><option value="ville">Ville</option></select></div>
-    </div>
-    <div class="count"><span id="nb"></span><button class="alt" id="dir" type="button" title="Inverser l'ordre">↑ Croissant</button><button class="alt" id="reset" type="button">Réinitialiser les filtres</button></div>
+    </div></div>
+    <div class="panelx" id="p-trier" hidden><div class="filters">
+      <div><label for="f-tri">Trier par</label><select id="f-tri">
+        <option value="ts">Reçu le (ordre d'arrivée)</option><option value="nom">Nom</option><option value="prenom">Prénom</option><option value="age">Âge</option><option value="ville">Ville</option><option value="tel">Téléphone</option><option value="institut">Institut Alif</option><option value="allergies">Allergie</option><option value="consent">Photos/vidéos</option><option value="aide">Coup de main</option><option value="remarques">Remarques</option>
+      </select></div>
+      <div><label>Ordre</label><button class="alt" id="dir" type="button" style="width:100%;padding:.6rem">↑ Croissant</button></div>
+    </div></div>
+    <div class="count"><span id="nb"></span><button class="alt" id="reset" type="button">Réinitialiser les filtres</button></div>
     <div id="cards" class="cards"></div>
     <div class="tablewrap" id="tablewrap" hidden><div class="scroll"><table><thead><tr>
       <th class="s" data-k="nom">Nom<span class="ar"></span></th><th class="s" data-k="prenom">Prénom<span class="ar"></span></th><th class="s" data-k="age">Âge<span class="ar"></span></th><th class="s" data-k="ville">Ville<span class="ar"></span></th><th class="s" data-k="tel">Téléphone<span class="ar"></span></th><th class="s" data-k="institut">Institut Alif<span class="ar"></span></th><th class="s" data-k="allergies">Allergie<span class="ar"></span></th><th class="s" data-k="consent">Photos/vidéos<span class="ar"></span></th><th class="s" data-k="aide">Coup de main<span class="ar"></span></th><th class="s" data-k="remarques">Remarques<span class="ar"></span></th><th class="s" data-k="ts">Reçu le<span class="ar"></span></th>
@@ -174,7 +185,11 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
     $('nb').textContent=shown.length+' enfant'+(shown.length>1?'s':'')+(on?' sur '+flat.length:'');
     $('reset').style.display=on?'':'none';
     $('csv').textContent=on?'Télécharger la sélection ('+shown.length+')':'Télécharger (Excel / CSV)';
-    $('dir').textContent=sortD>0?'↑ Croissant':'↓ Décroissant'; $('f-tri').value=['ts','nom','prenom','age','ville'].indexOf(sortK)>=0?sortK:'ts';
+    $('dir').textContent=sortD>0?'↑ Croissant':'↓ Décroissant'; $('f-tri').value=sortK;
+    var nf=['q','ville','places','institut','allergie','consent','aide'].filter(function(k){return f[k];}).length;
+    $('b-filtrer').textContent=nf?'Filtrer ('+nf+')':'Filtrer';
+    var trie=sortK!=='ts'||sortD<0; $('b-trier').textContent=trie?'Trier · '+$('f-tri').options[$('f-tri').selectedIndex].text.replace(' (ordre d\'arrivée)','')+(sortD>0?' ▲':' ▼'):'Trier';
+    $('b-filtrer').classList.toggle('on',nf>0||!$('p-filtrer').hidden); $('b-trier').classList.toggle('on',trie||!$('p-trier').hidden);
     var vide='Aucune inscription'+(on?' ne correspond aux filtres.':' pour le moment.');
     $('cards').innerHTML=shown.map(function(r){
       function L(l,v){ return '<div class="l"><span>'+l+'</span><span>'+v+'</span></div>'; }
@@ -192,6 +207,9 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
   Array.prototype.forEach.call(document.querySelectorAll('th.s'),function(th){ th.addEventListener('click',function(){ trier(th.getAttribute('data-k')); }); });
   ['f-q','f-ville','f-places','f-institut','f-allergie','f-consent','f-aide'].forEach(function(id){ $(id).addEventListener('input',vue); $(id).addEventListener('change',vue); });
   $('f-tri').addEventListener('change',function(){ sortK=$('f-tri').value; sortD=1; vue(); });
+  function bascule(p,b){ var P=$(p); P.hidden=!P.hidden; $(b).setAttribute('aria-expanded',String(!P.hidden)); vue(); }
+  $('b-filtrer').addEventListener('click',function(){ bascule('p-filtrer','b-filtrer'); });
+  $('b-trier').addEventListener('click',function(){ bascule('p-trier','b-trier'); });
   $('dir').addEventListener('click',function(){ sortD=-sortD; vue(); });
   $('reset').addEventListener('click',function(){ ['f-q','f-ville','f-places','f-institut','f-allergie','f-consent','f-aide'].forEach(function(id){ $(id).value=''; }); vue(); });
   $('v-fiches').addEventListener('click',function(){ mode='fiches'; try{localStorage.setItem('isra_vue','fiches');}catch(e){} vue(); });
