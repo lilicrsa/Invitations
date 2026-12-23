@@ -76,6 +76,7 @@ tr.petit td{color:#9fb6d0}
       <div class="stat"><b id="s-fam">0</b><span>inscriptions (familles)</span></div>
       <div class="stat"><b id="s-alif">0</b><span>enfants de l'institut Alif</span></div>
       <div class="stat"><b id="s-allergies">0</b><span>inscriptions avec allergie</span></div>
+      <div class="stat"><b id="s-aide">0</b><span>inscriptions avec un coup de main</span></div>
     </div>
     <div class="bar"><button id="csv" type="button">Télécharger (Excel / CSV)</button><button class="alt" id="refresh" type="button">Actualiser</button><span id="maj" style="color:#5d6c80;font-size:.85rem"></span></div>
     <div class="tablewrap"><div class="scroll"><table><thead><tr>
@@ -98,16 +99,17 @@ tr.petit td{color:#9fb6d0}
       }).catch(function(){ $('msg').textContent='Connexion impossible, réessayez.'; });
   }
   function render(lignes){
-    flat=[]; var comptes=0,petits=0,alif=0,alg=0;
+    flat=[]; var comptes=0,petits=0,alif=0,alg=0,aide=0;
     lignes.forEach(function(l){
       var d=new Date(l.created_at), dt=d.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
       if(l.allergies) alg++;
+      if(l.aide) aide++;
       (l.enfants||[]).forEach(function(k){
         var petit=k.age<=4; if(petit) petits++; else comptes++; if(l.institut) alif++;
         flat.push({date:dt,nom:k.nom,prenom:k.prenom,age:k.age,petit:petit,ville:l.ville,tel:l.telephone,institut:l.institut?'Oui':'Non',allergies:l.allergies||'',consent:l.consentement?'Oui':'Non',aide:l.aide?'Oui':'Non',remarques:l.remarques||''});
       });
     });
-    $('s-enf').textContent=comptes; $('s-petits').textContent=petits; $('s-fam').textContent=lignes.length; $('s-alif').textContent=alif; $('s-allergies').textContent=alg;
+    $('s-enf').textContent=comptes; $('s-petits').textContent=petits; $('s-fam').textContent=lignes.length; $('s-alif').textContent=alif; $('s-allergies').textContent=alg; $('s-aide').textContent=aide;
     $('rows').innerHTML=flat.map(function(r){
       return '<tr'+(r.petit?' class="petit"':'')+'><td data-l="Nom">'+esc(r.nom)+'</td><td data-l="Prénom">'+esc(r.prenom)+'</td><td data-l="Âge">'+r.age+(r.petit?'<span class="tag">hors places</span>':'')+'</td><td data-l="Ville">'+esc(r.ville)+'</td><td data-l="Téléphone">'+esc(r.tel)+'</td><td data-l="Institut Alif">'+r.institut+'</td><td data-l="Allergie">'+esc(r.allergies||'—')+'</td><td data-l="Autorise photos/vidéos">'+r.consent+'</td><td data-l="Coup de main">'+r.aide+'</td><td data-l="Remarques">'+esc(r.remarques||'—')+'</td><td data-l="Reçu le">'+esc(r.date)+'</td></tr>';
     }).join('')||'<tr><td colspan="9" class="vide">Aucune inscription pour le moment.</td></tr>';

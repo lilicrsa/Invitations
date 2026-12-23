@@ -132,6 +132,11 @@ textarea{min-height:72px;resize:vertical}
 .choice input:focus-visible+span{box-shadow:0 0 0 3px rgba(241,210,124,.4)}
 .hint{font-size:.8rem;color:#b8cce2;margin-top:.4rem;line-height:1.4}
 .send{width:100%;margin-top:1.3rem;font-size:1.35rem;padding:.9rem;border-radius:14px}
+.req::after{content:" *";color:#ff5a5f;font-weight:700}
+.reqnote{margin-top:.2rem}.reqnote .star{color:#ff5a5f;font-weight:700}
+.fe{color:#ff9b9b;font-size:.84rem;font-weight:500;margin:.95rem 0 -.65rem;line-height:1.3}
+input.bad,textarea.bad{border-color:#ff6b6b!important;box-shadow:0 0 0 2px rgba(255,107,107,.35)}
+.choice.bad{outline:1.5px solid #ff6b6b;outline-offset:4px;border-radius:14px}
 .err{color:var(--rouge);font-size:.92rem;margin-top:.8rem;text-align:center;min-height:1.1em}
 .ok{text-align:center;padding:.4rem 0}
 .ok .big{font-size:2.6rem;filter:drop-shadow(0 0 12px rgba(241,210,124,.8))}
@@ -197,18 +202,19 @@ textarea{min-height:72px;resize:vertical}
         <div id="kids"></div>
         <button type="button" class="add" id="addKid">+ Ajouter un autre enfant</button>
         <div class="hint">Indiquez bien l'âge de chaque enfant.</div>
+        <div class="hint reqnote"><span class="star">*</span> Champ obligatoire</div>
 
-        <label for="ville">Ville ou code postal</label>
+        <label for="ville" class="req">Ville ou code postal</label>
         <div class="acwrap">
           <input type="text" id="ville" maxlength="100" autocomplete="off" autocapitalize="words" placeholder="Ex. La Courneuve ou 93120" role="combobox" aria-expanded="false" aria-controls="sugg" required>
           <ul id="sugg" role="listbox" hidden></ul>
         </div>
         <div class="hint" id="villeHint">Tapez le nom de votre ville ou les 5 chiffres du code postal, puis choisissez dans la liste.</div>
 
-        <label for="tel">Numéro de téléphone</label>
+        <label for="tel" class="req">Numéro de téléphone</label>
         <input type="tel" id="tel" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="06 00 00 00 00" required>
 
-        <label>Votre enfant est-il inscrit à l'institut Alif de Minhaj-ul-Quran ?</label>
+        <label class="req">Votre enfant est-il inscrit à l'institut Alif de Minhaj-ul-Quran ?</label>
         <div class="choice">
           <label><input type="radio" name="institut" value="oui"><span>Oui</span></label>
           <label><input type="radio" name="institut" value="non"><span>Non</span></label>
@@ -217,13 +223,13 @@ textarea{min-height:72px;resize:vertical}
         <label for="allergies">Allergie alimentaire <span style="font-weight:400;opacity:.8">(laisser vide s'il n'y en a pas)</span></label>
         <textarea id="allergies" maxlength="500" placeholder="Ex. arachides, œufs…"></textarea>
 
-        <label>J'autorise mon enfant à apparaître sur les photos et vidéos de l'événement</label>
+        <label class="req">J'autorise mon enfant à apparaître sur les photos et vidéos de l'événement</label>
         <div class="choice">
           <label><input type="radio" name="consent" value="oui"><span>Oui</span></label>
           <label><input type="radio" name="consent" value="non"><span>Non</span></label>
         </div>
 
-        <label>Souhaitez-vous nous donner un coup de main lors de l'événement ?</label>
+        <label class="req">Souhaitez-vous nous donner un coup de main lors de l'événement ?</label>
         <div class="choice">
           <label><input type="radio" name="aide" value="oui"><span>Oui</span></label>
           <label><input type="radio" name="aide" value="non"><span>Non</span></label>
@@ -329,9 +335,9 @@ textarea{min-height:72px;resize:vertical}
     var n=kids.children.length+1; if(n>MAXK) return;
     var d=document.createElement('div'); d.className='kid';
     d.innerHTML='<h3>Enfant '+n+'</h3>'+(n>1?'<button type="button" class="rm">Retirer</button>':'')+
-      '<div class="row2"><div><label>Nom</label><input type="text" class="k-nom" maxlength="60" autocomplete="family-name"></div>'+
-      '<div><label>Prénom</label><input type="text" class="k-prenom" maxlength="60" autocomplete="given-name"></div></div>'+
-      '<label>Âge</label><input type="number" class="k-age" min="0" max="17" inputmode="numeric" placeholder="Ex. 8">';
+      '<div class="row2"><div><label class="req">Nom</label><input type="text" class="k-nom" maxlength="60" autocomplete="family-name"></div>'+
+      '<div><label class="req">Prénom</label><input type="text" class="k-prenom" maxlength="60" autocomplete="given-name"></div></div>'+
+      '<label class="req">Âge</label><input type="number" class="k-age" min="0" max="17" inputmode="numeric" placeholder="Ex. 8">';
     kids.appendChild(d);
     var rm=d.querySelector('.rm'); if(rm) rm.addEventListener('click',function(){ d.remove(); renum(); });
     $('addKid').style.display=kids.children.length>=MAXK?'none':'';
@@ -385,25 +391,36 @@ textarea{min-height:72px;resize:vertical}
   villeIn.addEventListener('blur',function(){ setTimeout(closeSugg,200); });
 
   function titre(fait){ var h=$('panelTitle'); $('inscription').classList.toggle('fait',!!fait); if(fait){ h.textContent='بارك الله فيك'; h.className='ar'; h.setAttribute('lang','ar'); h.setAttribute('dir','rtl'); h.setAttribute('aria-label','Barakallahou fik'); } else { h.textContent='Inscrire mon enfant'; h.className=''; h.removeAttribute('lang'); h.removeAttribute('dir'); h.removeAttribute('aria-label'); } }
+  var OBL='Ce champ est obligatoire.', feList=[], holders=[];
+  function bad(holder,label,msg){
+    var d=document.createElement('div'); d.className='fe'; d.textContent=msg; d.setAttribute('role','alert');
+    label.parentNode.insertBefore(d,label); holder.classList.add('bad'); holder._fe=d; feList.push(d); holders.push(holder);
+  }
+  function clearFE(){ feList.forEach(function(d){ d.remove(); }); holders.forEach(function(h){ h.classList.remove('bad'); h._fe=null; }); feList=[]; holders=[]; err.textContent=''; }
+  function unbad(e){ var h=e.target.closest&&e.target.closest('.choice'); h=h||e.target; if(h&&h._fe){ h._fe.remove(); h._fe=null; h.classList.remove('bad'); if(!form.querySelector('.fe')) err.textContent=''; } }
+  form.addEventListener('input',unbad); form.addEventListener('change',unbad);
   function fail(m){ err.textContent=m; err.scrollIntoView({block:'center',behavior:'smooth'}); }
   form.addEventListener('submit',function(e){
     e.preventDefault(); if(sending) return; err.textContent='';
-    var list=[],i,k;
+    clearFE(); var list=[],i,k;
     for(i=0;i<kids.children.length;i++){
       k=kids.children[i];
-      var nom=k.querySelector('.k-nom').value.trim(), pre=k.querySelector('.k-prenom').value.trim(), ageS=k.querySelector('.k-age').value.trim();
-      if(!nom||!pre) return fail('Merci d\'indiquer le nom et le prénom de l\'enfant '+(i+1)+'.');
-      if(ageS===''||!/^\d{1,2}$/.test(ageS)||Number(ageS)>17) return fail('Merci d\'indiquer l\'âge de l\'enfant '+(i+1)+' (en chiffres).');
+      var inN=k.querySelector('.k-nom'), inP=k.querySelector('.k-prenom'), inA=k.querySelector('.k-age');
+      var nom=inN.value.trim(), pre=inP.value.trim(), ageS=inA.value.trim();
+      if(!nom) bad(inN,inN.previousElementSibling,'Obligatoire');
+      if(!pre) bad(inP,inP.previousElementSibling,'Obligatoire');
+      if(ageS==='') bad(inA,inA.previousElementSibling,OBL);
+      else if(!/^\d{1,2}$/.test(ageS)||Number(ageS)>17) bad(inA,inA.previousElementSibling,'Indiquez l\'âge en chiffres (de 0 à 17).');
       list.push({nom:nom,prenom:pre,age:Number(ageS)});
     }
     var ville=$('ville').value.trim(), tel=$('tel').value.trim();
     var inst=form.elements.institut.value, cons=form.elements.consent.value, aide=form.elements.aide.value;
-    if(ville.length<2) return fail('Merci d\'indiquer votre ville.');
-    if(!villeOK && !apiHS) return fail('Merci de choisir votre ville dans la liste proposée (tapez le nom ou le code postal).');
-    if(tel.replace(/\D/g,'').length<8) return fail('Merci d\'indiquer un numéro de téléphone valide.');
-    if(!inst) return fail('Merci de répondre à la question sur l\'institut Alif.');
-    if(!cons) return fail('Merci de répondre à la question sur les photos et vidéos.');
-    if(!aide) return fail('Merci de répondre à la question sur le coup de main.');
+    if(ville.length<2) bad($('ville'),document.querySelector('label[for=ville]'),OBL);
+    else if(!villeOK && !apiHS) bad($('ville'),document.querySelector('label[for=ville]'),'Choisissez votre ville dans la liste proposée (nom ou code postal).');
+    if(tel==='') bad($('tel'),document.querySelector('label[for=tel]'),OBL);
+    else if(tel.replace(/\D/g,'').length<8) bad($('tel'),document.querySelector('label[for=tel]'),'Numéro de téléphone invalide.');
+    [['institut',inst],['consent',cons],['aide',aide]].forEach(function(q){ if(!q[1]){ var ch=form.elements[q[0]][0].closest('.choice'); bad(ch,ch.previousElementSibling,'Ce champ est obligatoire : merci de choisir une réponse.'); } });
+    if(feList.length){ err.textContent='Merci de remplir les champs obligatoires (*) avant d\'envoyer.'; feList[0].scrollIntoView({block:'center',behavior:'smooth'}); return; }
     sending=true; var b=$('send'); b.textContent='Envoi…'; b.disabled=true;
     rpc('isra_register',{p:{enfants:list,ville:ville,telephone:tel,institut:inst,consentement:cons,aide:aide,allergies:$('allergies').value.trim(),remarques:$('remarques').value.trim(),website:$('website').value}})
       .then(function(r){
