@@ -56,7 +56,7 @@ tr.petit td{color:#9fb6d0}
 .filters select{font:inherit;padding:.65rem .8rem;border:1.5px solid rgba(241,210,124,.5);border-radius:12px;width:100%;background:rgba(255,250,236,.96);color:#10243f}
 .filters label{font-size:.75rem;margin:0 0 .2rem;letter-spacing:.03em}
 .capbar{margin:.2rem 0 .7rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
-.capbar button{font-size:1rem;padding:.5rem 1rem}
+.capbar button{font-size:.9rem;padding:.45rem .85rem;white-space:nowrap}
 .tools{display:flex;gap:.6rem;margin:0 0 .7rem;flex-wrap:wrap}
 .tools{align-items:center}
 .tools{gap:.45rem}
@@ -64,6 +64,8 @@ tr.petit td{color:#9fb6d0}
 .tools button.on{background:rgba(241,210,124,.2)}
 .panelx{margin:0 0 .6rem;padding:.8rem;border:1.5px solid rgba(241,210,124,.45);border-radius:16px;background:rgba(4,26,56,.7)}
 .panelx .filters{margin:0}
+.seg-s{margin-left:auto}
+.seg-s button{font-size:.85rem;padding:.3rem .8rem;box-shadow:none}
 .count{color:#cfe0f3;font-size:.9rem;margin:.2rem 0 .8rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
 .count button{font-size:.9rem;padding:.35rem .9rem}
 th.s{cursor:pointer;user-select:none}
@@ -105,9 +107,6 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center"><input type="number" id="cap-n" min="0" max="1000" inputmode="numeric" style="max-width:140px"><button type="button" id="cap-ok" style="font-size:1.05rem;padding:.55rem 1.3rem">Enregistrer</button><button type="button" class="alt" id="cap-annuler" style="font-size:1.05rem;padding:.55rem 1.3rem">Annuler</button></div>
       <div class="msg" id="cap-msg" style="margin-top:.5rem"></div>
     </div>
-    <div class="viewbar">
-      <div class="seg" role="group" aria-label="Affichage"><button type="button" id="v-fiches" class="on">Vue fiche</button><button type="button" id="v-table">Vue tableau</button></div>
-    </div>
     <div class="tools"><button type="button" class="alt" id="b-filtrer" aria-expanded="false">Filtrer</button><button type="button" class="alt" id="b-trier" aria-expanded="false">Trier</button><button id="csv" type="button">Télécharger (Excel / CSV)</button></div>
     <div class="panelx" id="p-filtrer" hidden><div class="filters">
       <div class="f-search"><label for="f-q">Rechercher</label><input type="search" id="f-q" placeholder="Nom, prénom, ville, téléphone, remarque…" autocomplete="off"></div>
@@ -124,7 +123,7 @@ th.s .ar{display:inline-block;width:1em;color:#fff6d6}
       </select></div>
       <div><label>Ordre</label><button class="alt" id="dir" type="button" style="width:100%;padding:.6rem">↑ Croissant</button></div>
     </div></div>
-    <div class="count"><span id="nb"></span><button class="alt" id="reset" type="button">Réinitialiser les filtres</button></div>
+    <div class="count"><span id="nb"></span><div class="seg seg-s" role="group" aria-label="Affichage"><button type="button" id="v-fiches" class="on">Vue fiche</button><button type="button" id="v-table">Vue tableau</button></div><button class="alt" id="reset" type="button">Réinitialiser les filtres</button></div>
     <div id="cards" class="cards"></div>
     <div class="tablewrap" id="tablewrap" hidden><div class="scroll"><table><thead><tr>
       <th class="s" data-k="nom">Nom<span class="ar"></span></th><th class="s" data-k="prenom">Prénom<span class="ar"></span></th><th class="s" data-k="age">Âge<span class="ar"></span></th><th class="s" data-k="ville">Ville<span class="ar"></span></th><th class="s" data-k="tel">Téléphone<span class="ar"></span></th><th class="s" data-k="institut">Institut Alif<span class="ar"></span></th><th class="s" data-k="allergies">Allergie<span class="ar"></span></th><th class="s" data-k="consent">Photos/vidéos<span class="ar"></span></th><th class="s" data-k="aide">Coup de main<span class="ar"></span></th><th class="s" data-k="remarques">Remarques<span class="ar"></span></th><th class="s" data-k="ts">Reçu le<span class="ar"></span></th>
