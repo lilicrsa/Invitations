@@ -214,7 +214,7 @@ input.bad,textarea.bad{border-color:#ff6b6b!important;box-shadow:0 0 0 2px rgba(
         <label for="tel" class="req">Numéro de téléphone</label>
         <input type="tel" id="tel" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="06 00 00 00 00" required>
 
-        <label class="req">J'autorise mon enfant à apparaître sur les photos et vidéos de l'événement</label>
+        <label class="req" id="lblConsent">J'autorise mon enfant à apparaître sur les photos et vidéos de l'événement</label>
         <div class="choice">
           <label><input type="radio" name="consent" value="oui"><span>Oui</span></label>
           <label><input type="radio" name="consent" value="non"><span>Non</span></label>
@@ -338,8 +338,14 @@ input.bad,textarea.bad{border-color:#ff6b6b!important;box-shadow:0 0 0 2px rgba(
     kids.appendChild(d);
     var rm=d.querySelector('.rm'); if(rm) rm.addEventListener('click',function(){ d.remove(); renum(); });
     $('addKid').style.display=kids.children.length>=MAXK?'none':'';
+    pluriel();
   }
-  function renum(){ Array.prototype.forEach.call(kids.children,function(k,i){ k.querySelector('h3').textContent='Enfant '+(i+1); }); $('addKid').style.display=kids.children.length>=MAXK?'none':''; }
+  function pluriel(){
+    var pl=kids.children.length>1;
+    $('lblConsent').textContent=pl?"J'autorise mes enfants à apparaître sur les photos et vidéos de l'événement":"J'autorise mon enfant à apparaître sur les photos et vidéos de l'événement";
+    if(!$('inscription').classList.contains('fait')) $('panelTitle').textContent=pl?'Inscrire mes enfants':'Inscrire mon enfant';
+  }
+  function renum(){ Array.prototype.forEach.call(kids.children,function(k,i){ k.querySelector('h3').textContent='Enfant '+(i+1); }); $('addKid').style.display=kids.children.length>=MAXK?'none':'';  pluriel(); }
   $('addKid').addEventListener('click',addKid);
   addKid();
 
@@ -387,7 +393,7 @@ input.bad,textarea.bad{border-color:#ff6b6b!important;box-shadow:0 0 0 2px rgba(
   });
   villeIn.addEventListener('blur',function(){ setTimeout(closeSugg,200); });
 
-  function titre(fait){ var h=$('panelTitle'); $('inscription').classList.toggle('fait',!!fait); if(fait){ h.textContent='بارك الله فيك'; h.className='ar'; h.setAttribute('lang','ar'); h.setAttribute('dir','rtl'); h.setAttribute('aria-label','Barakallahou fik'); } else { h.textContent='Inscrire mon enfant'; h.className=''; h.removeAttribute('lang'); h.removeAttribute('dir'); h.removeAttribute('aria-label'); } }
+  function titre(fait){ var h=$('panelTitle'); $('inscription').classList.toggle('fait',!!fait); if(fait){ h.textContent='بارك الله فيك'; h.className='ar'; h.setAttribute('lang','ar'); h.setAttribute('dir','rtl'); h.setAttribute('aria-label','Barakallahou fik'); } else { h.textContent=kids.children.length>1?'Inscrire mes enfants':'Inscrire mon enfant'; h.className=''; h.removeAttribute('lang'); h.removeAttribute('dir'); h.removeAttribute('aria-label'); } }
   var OBL='Ce champ est obligatoire.', feList=[], holders=[];
   function bad(holder,label,msg){
     var d=document.createElement('div'); d.className='fe'; d.textContent=msg; d.setAttribute('role','alert');
